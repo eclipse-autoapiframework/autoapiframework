@@ -25,7 +25,7 @@
 # do not invent plausible values only to complete an example.
 
 functionSpecification:
-  name: <YourFunctionName>     # e.g. SpeedHazardDetection
+  name: <YourFunctionName>     # e.g. SpeedHazardDetection, character '-' not allowed, use CamelCase instead'
   version: 1.0.0               # semantic version of this function specification
   metaModelRef:
     name: Eclipse-autoapiframework-Metamodel
@@ -78,6 +78,7 @@ functionSpecification:
     - name: <CanonicalVSSOrApprovedExtensionPath>   # Vehicle.<Domain/Subdomains>.<Signal>
       direction: input
       dataType: float
+      enumRef: <EnumName>   # optional, Reference to the enum defined above under 'enums' section
       description: <Functional meaning of the signal.>
       unit: <unit>
       min: <min>
