@@ -84,6 +84,7 @@ Code Generation:
 .. toctree::
    :maxdepth: 1
 
+   doc/function_designer/code_generation_intro
    doc/function_designer/tool_selection
    doc/function_designer/python_tooling
    doc/function_designer/afs_validation
