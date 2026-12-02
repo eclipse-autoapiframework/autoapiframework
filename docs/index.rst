@@ -77,7 +77,13 @@ Function Designer:
    doc/function_designer/function_designer_configuration
    doc/function_designer/executables
    doc/function_designer/yaml_comments
-   doc/function_designer/python_tooling
-   doc/function_designer/tool_selection
-   doc/function_designer/afs_validation
-   doc/function_designer/code_generator_1
+   
+Certification Aspects:
+----------------------
+
+.. toctree::
+   :maxdepth: 1
+
+   doc/certification/activities
+   doc/certification/iso26262_checklist
+   doc/certification/v-model_diagram
