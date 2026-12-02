@@ -1,4 +1,4 @@
-﻿..
+..
    # *******************************************************************************
    # Copyright (c) 2026 ZF Friedrichshafen AG
    #
@@ -13,10 +13,11 @@
    #
    # Contributors:
    #   Thomas Pfleiderer - Code Generation slides (Function API & Code Generation)
+   #   Denisa Ros - explanation of the slides
    # *******************************************************************************
 
-Code Generator Explanation slides
-=================================
+Code Generation Explained Slides
+================================
 
 This page explains, in plain words, the presentation *Function API & Code
 Generation*. It answers one question: **how do we get from one** ``.afs`` **file to
@@ -62,7 +63,7 @@ function and the middleware.
    Layer) sit between the vehicle function and the middleware. Each layer is created by
    its own code generator. The arrows show that data flows in both directions.
 
-The next figure shows the modules of the framework. The `afs` file is the single
+The next figure shows the modules of the framework. The ``.afs`` file is the single
 source for all three generators. Code Generator 1 creates the Function API, Code
 Generator 2 the Function Adapter and Code Generator 3 the Middleware Abstraction. The
 red dashed line separates the middleware independent part (above) from the middleware
@@ -112,7 +113,7 @@ Step 1: generate a compilable skeleton
    :alt: Code creation, step 1
    :width: 100%
 
-   Step 1: every generator renders its Jinja2 template with the data of the ``afs`` file.
+   Step 1: every generator renders its Jinja2 template with the data of the ``.afs`` file.
 
 - Code Generator 1 creates the finished Function API.
 - Code Generator 2 and 3 create the Function Adapter and the Middleware Abstraction
@@ -129,7 +130,7 @@ Step 2: fill the placeholders
 
    Step 2: the placeholders are replaced with the final code.
 
-Code Generator 2 and 3 read the afs file again and replace the placeholders with the
+Code Generator 2 and 3 read the ``.afs`` file again and replace the placeholders with the
 final code. The result is the complete Function Adapter and the complete Middleware
 Abstraction Layer.
 
@@ -149,15 +150,15 @@ programming language. For every function there is one folder named after the fun
 .. code-block:: text
 
    generated/
-   +-- cxx/                                    (the same layout exists for c/ and rust/)
+   +-- cpp/                                    (the same layout exists for c/ and rust/)
        +-- common/
        |   +-- autoapiframework_enums.h        shared by all functions (Global)
        +-- speed_hazard_detection/
            +-- api/                            Function API
            |   +-- speed_hazard_detection_api.h
            +-- adapter/                        Function Adapter
-           |   +-- speed_hazard_detection.h
-           |   +-- speed_hazard_detection.cpp
+           |   +-- speed_hazard_detection_fad.h
+           |   +-- speed_hazard_detection_fad.cpp
            +-- middleware/                     Middleware Abstraction Layer
                +-- speed_hazard_detection_mw.h
                +-- speed_hazard_detection_mw.cpp
@@ -185,11 +186,12 @@ programming language. For every function there is one folder named after the fun
 
 .. note::
 
-   The slides show the folder names ``function_api``, ``function_adapter`` and
-   ``middleware``, and the adapter files without a suffix. Code
-   Generator 1 uses the folder ``api`` and the file suffixes ``_api``, ``_fad`` and
-   ``_mw`` (see :doc:`code_generator_1`). The final names are still to be fixed. The slides also show the same structure for
-   ``c`` and ``rust``. The language is chosen with ``--language``.
+   The slides use older names: the folders ``cxx``, ``function_api`` and
+   ``function_adapter``, and adapter files without a suffix. The layout above is the
+   one agreed by the team and used by Code Generator 1: language folders ``cpp``,
+   ``c`` and ``rust``, the sub-folders ``api``, ``adapter`` and ``middleware``, and the
+   file suffixes ``_api``, ``_fad`` and ``_mw`` (see :doc:`code_generator_1`). The
+   language is chosen with ``--language``.
 
 Demonstrator (slide 8)
 ----------------------
@@ -203,7 +205,7 @@ middleware, **VAPI**.
 
    The demonstrator connects a vehicle function to the VAPI middleware.
 
-- The **vspec catalogue** (the signal catalogue) is used by the afs file and by the
+- The **vspec catalogue** (the signal catalogue) is used by the ``.afs`` file and by the
   middleware. A separate code generator creates the VSS instances for VAPI from it.
 - A **dbc file** (the description of the CAN signals) is the second input for the
   middleware generation.

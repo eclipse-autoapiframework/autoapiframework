@@ -1,4 +1,4 @@
-﻿
+
 ..
    # *******************************************************************************
    # Copyright (c) 2026 ZF Friedrichshafen AG
@@ -26,9 +26,9 @@ What we have so far:
 
 Contains the common language of the framework:
 
-- based on the COVESA VSS specification (`*.vspec` file)
+- based on the COVESA VSS specification (``*.vspec`` file)
 - extended with attributes, parameters and safety aspects
-- described in a meta model specification (`*.yaml` file)
+- described in a meta model specification (``*.yaml`` file)
 
 Conceptually: Meta model = "The rules every function specification must follow"
 
@@ -54,16 +54,16 @@ Conceptually: Function specification file = "Single function definition"
    | BatterySOC
    | NavigationRoutePlanner
 
-3. Static API and Code Generators (in progress)
------------------------------------------------
+3. Function API and Code Generators (in progress)
+-------------------------------------------------
 
 Contains the interface code derived from the function specification:
 
-- static API for C, C++ and Rust
+- Function API (static API) for C, C++ and Rust
 - code generators that create the API (and later the adapter and middleware code)
-- some generators depend on the middleware and are not part of the autoapiframework repository
+- some generators depend on the middleware and are not part of the ``autoapiframework`` repository
 
-Conceptually: Static API = "The agreed contract between function and platform"
+Conceptually: Function API = "The agreed contract between function and platform"
 
 See :doc:`/doc/function_designer/code_generator_explanation_slides` for details.
 
