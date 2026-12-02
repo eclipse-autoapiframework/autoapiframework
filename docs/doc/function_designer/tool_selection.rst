@@ -15,8 +15,8 @@
    #   Denisa Ros - Tool selection for validation and code generation
    # *******************************************************************************
 
-Tool Selection
-==============
+Tool Selection: Pydantic & Jinja2
+=================================
 
 This page explains why the Python tooling (see :doc:`python_tooling`) uses
 **Pydantic** for validation and **Jinja2** for code generation, and which
