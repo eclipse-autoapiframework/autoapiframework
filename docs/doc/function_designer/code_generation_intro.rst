@@ -1,4 +1,4 @@
-..
+﻿..
    # *******************************************************************************
    # Copyright (c) 2026 ZF Friedrichshafen AG
    #
@@ -31,7 +31,7 @@ The generation has three steps. Each step has its own role and its own code gene
 3. The **middleware integrator** generates the **Middleware Abstraction Module**, which
    connects the adapter to the middleware.
 
-.. figure:: figures/code_generation_workflow.svg
+.. figure:: figures/code_generation_workflow.png
    :alt: Code generation workflow in three steps
    :width: 100%
 

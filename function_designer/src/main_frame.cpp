@@ -2470,6 +2470,12 @@ namespace afd
             const wxFileName tool(self.GetPath(), wxString::FromUTF8(exeName) + suffix);
             return tool.FileExists() ? tool.GetFullPath() : wxString();
         }
+
+        wxString ToolsDirectory()
+        {
+            const wxFileName self(wxStandardPaths::Get().GetExecutablePath());
+            return wxFileName(self.GetPath(), "tools").GetFullPath();
+        }
     }
 
     wxString MainFrame::GetPythonExecutable()
@@ -2493,7 +2499,7 @@ namespace afd
             return false;
         }
         // Check that the tools/ directory with the scripts was copied next to the executable
-        const wxString toolsDir = wxString::FromUTF8(AFD_TOOLS_DIR);
+        const wxString toolsDir = ToolsDirectory();
         return wxFileName::DirExists(toolsDir) &&
                wxFileName::FileExists(wxFileName(toolsDir, "validate_afs.py").GetFullPath());
     }
@@ -2518,7 +2524,7 @@ namespace afd
                    "The Python executable configured at build time is no longer present:\n" +
                    python + "\n\nRe-run CMake with the virtual environment activated.";
         }
-        const wxString toolsDir = wxString::FromUTF8(AFD_TOOLS_DIR);
+        const wxString toolsDir = ToolsDirectory();
         return intro + "The tools/ directory was not found next to the executable.\n\n"
                "Expected: " + toolsDir + "\n\nRebuild the project to copy it.";
     }
@@ -2536,7 +2542,7 @@ namespace afd
         }
 
         const wxString python    = GetPythonExecutable();
-        const wxString toolsDir  = wxString::FromUTF8(AFD_TOOLS_DIR);
+        const wxString toolsDir  = ToolsDirectory();
         const wxString scriptPath = wxFileName(toolsDir, script).GetFullPath();
 
         const wxString cmd = wxString::Format(
