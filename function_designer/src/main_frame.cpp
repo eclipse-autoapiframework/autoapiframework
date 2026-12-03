@@ -1651,6 +1651,13 @@ namespace afd
         std::string cppError;
         const bool cppOk = validateFunction.SyntaxCheckIsOK(m_metaModel, content, cppError);
 
+        if (!cppOk)
+        {
+            wxMessageBox("Syntax check FAILED:\n\n" + ToWx(cppError),
+                         kApplicationName, wxOK | wxICON_ERROR, this);
+            return;
+        }
+
         ValidateFunction::PythonRunner runner;
         if (IsPythonToolingAvailable())
         {
@@ -1672,13 +1679,6 @@ namespace afd
         }
         std::string pythonError;
         const bool validationOk = validateFunction.PythonCheckIsOK(content, runner, pythonError);
-
-        if (!cppOk)
-        {
-            wxMessageBox("Syntax check FAILED:\n\n" + ToWx(cppError),
-                         kApplicationName, wxOK | wxICON_ERROR, this);
-            return;
-        }
 
         if (!validationOk)
         {
