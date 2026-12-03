@@ -22,6 +22,10 @@
 
 #include <cstdint>
 #include <algorithm>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <random>
 #include <regex>
 #include <set>
 
@@ -29,6 +33,89 @@
 
 namespace afd 
 {
+    bool ValidateFunction::PythonCheckIsOK(const std::string& content, const PythonRunner& runner, std::string& error)
+    {
+        if (!runner)
+        {
+            error = "Python validation is not available.";
+            return false;
+        }
+
+        // The Python validation reads a file. The content is written to a temporary file,
+        // so the same text is checked as by SyntaxCheckIsOK, including unsaved changes.
+        std::error_code ec;
+        const std::filesystem::path tempDir = std::filesystem::temp_directory_path(ec);
+        if (ec)
+        {
+            error = "Python validation: no temporary directory available (" + ec.message() + ").";
+            return false;
+        }
+        std::mt19937_64 random(static_cast<std::uint64_t>(
+            std::chrono::steady_clock::now().time_since_epoch().count()) ^ std::random_device{}());
+        const std::filesystem::path tempFile =
+            tempDir / ("afd_validation_" + std::to_string(random()) + ".afs");
+        {
+            std::ofstream file(tempFile, std::ios::binary | std::ios::trunc);
+            file << content;
+            if (!file)
+            {
+                error = "Python validation: cannot write the temporary file " + tempFile.u8string() + ".";
+                std::filesystem::remove(tempFile, ec);
+                return false;
+            }
+        }
+
+        std::vector<std::string> output;
+        const int exitCode = runner(tempFile.u8string(), output);
+        std::filesystem::remove(tempFile, ec);
+
+        if (exitCode == 0)
+        {
+            return true;
+        }
+        error = ExtractPythonErrors(output);
+        if (error.empty())
+        {
+            error = "Python validation failed (exit code " + std::to_string(exitCode) + ").";
+        }
+        return false;
+    }
+
+    std::string ValidateFunction::ExtractPythonErrors(const std::vector<std::string>& output) const
+    {
+        // Keep the error lines and the description line that follows a [FAIL] line.
+        std::string result;
+        bool nextLineIsDescription = false;
+        for (const std::string& line : output)
+        {
+            const std::size_t first = line.find_first_not_of(" \t\r\n");
+            const std::size_t last = line.find_last_not_of(" \t\r\n");
+            const std::string trimmed = first == std::string::npos ? "" : line.substr(first, last - first + 1);
+
+            if (trimmed.find("[FAIL]") != std::string::npos ||
+                trimmed.find("[SCHEMA ERRORS]") != std::string::npos ||
+                trimmed.find("[SEMANTIC ERRORS]") != std::string::npos ||
+                trimmed.find("[YAML ERROR]") != std::string::npos ||
+                trimmed.find("[FILE ERROR]") != std::string::npos ||
+                trimmed.find("[UNEXPECTED ERROR]") != std::string::npos ||
+                trimmed.rfind("ERROR:", 0) == 0)
+            {
+                result += trimmed + "\n";
+                nextLineIsDescription = true;
+            }
+            else if (nextLineIsDescription && !trimmed.empty() && trimmed[0] != '-')
+            {
+                result += "    " + trimmed + "\n";
+                nextLineIsDescription = false;
+            }
+            else
+            {
+                nextLineIsDescription = false;
+            }
+        }
+        return result;
+    }
+
     bool ValidateFunction::SyntaxCheckIsOK(const MetaModel& metaModel, const std::string& content, std::string& error)
     {
         YamlParser parser;

@@ -1637,124 +1637,62 @@ namespace afd
 
     void MainFrame::OnValidation(wxCommandEvent&)
     {
-        // --- C++ syntax check (existing) ---
-        // Use doNotShowOnSuccess=true so we collect the result silently
-        // and combine it with the Python result in a single dialog.
         if (!m_specification.IsLoaded())
         {
             return;
         }
 
-        std::string cppError;
+        // Two independent checks of the same content:
+        //  - C++ syntax check (validate_function.cpp, rules from the meta model file)
+        //  - Python validation (validate_afs.py), the counterpart of the syntax check
+        const std::string content = m_specification.ToText();
         ValidateFunction validateFunction;
-        const bool cppOk = validateFunction.SyntaxCheckIsOK(
-            m_metaModel, m_specification.ToText(), cppError);
 
-        // --- Python meta model validation (validate_afs.py) ---
-        if (!IsPythonToolingAvailable())
+        std::string cppError;
+        const bool cppOk = validateFunction.SyntaxCheckIsOK(m_metaModel, content, cppError);
+
+        ValidateFunction::PythonRunner runner;
+        if (IsPythonToolingAvailable())
         {
-            // Python not available � show only the C++ result
-            if (cppOk)
+            runner = [](const std::string& afsPath, std::vector<std::string>& output)
             {
-                wxMessageBox("No syntax errors found.",
-                             kApplicationName, wxOK | wxICON_INFORMATION, this);
-            }
-            else
-            {
-                wxMessageBox("Syntax error found:\n\n" + ToWx(cppError) +
-                             "\n\n(Meta model validation unavailable: " +
-                             GetPythonUnavailableMessage() + ")",
-                             kApplicationName, wxOK | wxICON_ERROR, this);
-            }
-            return;
-        }
-
-        const wxString afsPath = ToWx(m_specification.GetSourcePath());
-        if (afsPath.IsEmpty())
-        {
-            // File not saved yet � show only the C++ result
-            if (cppOk)
-            {
-                wxMessageBox("No syntax errors found.\n\n"
-                             "(Save the file to also run meta model validation.)",
-                             kApplicationName, wxOK | wxICON_INFORMATION, this);
-            }
-            else
-            {
-                wxMessageBox("Syntax error found:\n\n" + ToWx(cppError),
-                             kApplicationName, wxOK | wxICON_ERROR, this);
-            }
-            return;
-        }
-
-        wxArrayString output, errors;
-        const long pyRc = RunPythonScript(
-            "validate_afs.py",
-            wxString::Format("\"%s\"", afsPath),
-            output, errors);
-
-        // Extract only the meaningful lines from the output:
-        // [OK] lines, [FAIL] lines and their description line immediately after.
-        wxString pyResult;
-        bool nextLineIsDescription = false;
-        for (const auto& line : output)
-        {
-            const wxString trimmed = line.Strip(wxString::both);
-            if (trimmed.Contains("[OK]"))
-            {
-                // Extract just the summary info lines (Function, Inputs, etc.)
-                if (trimmed.StartsWith("Function") ||
-                    trimmed.StartsWith("Meta model") ||
-                    trimmed.StartsWith("Inputs") ||
-                    trimmed.StartsWith("Outputs") ||
-                    trimmed.StartsWith("Parameters") ||
-                    trimmed.StartsWith("Runnables") ||
-                    trimmed.Contains("[OK]"))
+                wxArrayString out, err;
+                const long rc = RunPythonScript("validate_afs.py",
+                                                wxString::Format("\"%s\"", ToWx(afsPath)), out, err);
+                for (const auto& line : out)
                 {
-                    pyResult += trimmed + "\n";
+                    output.push_back(ToStd(line));
                 }
-                nextLineIsDescription = false;
-            }
-            else if (trimmed.Contains("[FAIL]") || trimmed.Contains("[SCHEMA ERRORS]") || trimmed.Contains("[SEMANTIC ERRORS]"))
-            {
-                pyResult += trimmed + "\n";
-                nextLineIsDescription = true;
-            }
-            else if (nextLineIsDescription && !trimmed.IsEmpty() && !trimmed.StartsWith("-"))
-            {
-                pyResult += "    " + trimmed + "\n";
-                nextLineIsDescription = false;
-            }
-            else
-            {
-                nextLineIsDescription = false;
-            }
+                for (const auto& line : err)
+                {
+                    output.push_back(ToStd(line));
+                }
+                return static_cast<int>(rc);
+            };
         }
-        for (const auto& line : errors)
+        std::string pythonError;
+        const bool validationOk = validateFunction.PythonCheckIsOK(content, runner, pythonError);
+
+        if (!cppOk)
         {
-            const wxString trimmed = line.Strip(wxString::both);
-            if (!trimmed.IsEmpty())
-            {
-                pyResult += trimmed + "\n";
-            }
+            wxMessageBox("Syntax check FAILED:\n\n" + ToWx(cppError),
+                         kApplicationName, wxOK | wxICON_ERROR, this);
+            return;
         }
 
-        // --- Single combined dialog ---
-        if (cppOk && pyRc == 0)
+        if (!validationOk)
         {
-            wxMessageBox("All checks passed.\n\n" + pyResult,
-                         kApplicationName, wxOK | wxICON_INFORMATION, this);
+            wxString message = "Validation FAILED:\n\n" + ToWx(pythonError);
+            if (!runner)
+            {
+                message += "\n\n" + GetPythonUnavailableMessage();
+            }
+            wxMessageBox(message, kApplicationName, wxOK | wxICON_ERROR, this);
+            return;
         }
-        else if (!cppOk)
-        {
-            wxMessageBox("C++ syntax error found:\n\n" + ToWx(cppError),
-                         kApplicationName, wxOK | wxICON_ERROR, this);
-        }
-        else
-        {
-            wxMessageBox("Meta model validation FAILED.\n\n" + pyResult,
-                         kApplicationName, wxOK | wxICON_ERROR, this);
-        }
+
+        wxMessageBox("All checks passed (syntax check and validation).",
+                     kApplicationName, wxOK | wxICON_INFORMATION, this);
     }
 
     bool MainFrame::SyntaxCheckIsOK(bool doNotShowOnSuccess, const std::string& contextMessage)
