@@ -37,7 +37,7 @@ as skeletons that already compile, and the real content is written by hand. Code
 Generator 2 and 3 are middleware specific (for example for VAPI). If they are available
 for a middleware, they support this manual work.
 
-.. figure:: figures/code_generation_workflow.png
+.. figure:: ../standardization/figures/auto_code_generation_overview.png
    :alt: Code generation workflow in three steps
    :width: 100%
 
