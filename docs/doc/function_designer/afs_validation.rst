@@ -183,6 +183,16 @@ Result of a valid file
 Relation to the C++ syntax check
 --------------------------------
 
+The Function Designer has **two validation programs** on purpose: the C++ syntax check
+and the Python validation. They are developed independently, in different languages and
+with different implementations, and their results are compared. If both accept a file,
+the confidence is higher than with one program alone; if they disagree, one of the two
+tools has an error. This independent verification step can reduce the tool
+qualification effort according to ISO 26262 Part 8 (see
+:doc:`../certification/activities`).
+
+In the GUI, *Syntax check* runs the C++ check first and then the Python validation.
+
 .. list-table::
    :header-rows: 1
    :widths: 25 37 38

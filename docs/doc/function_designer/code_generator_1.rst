@@ -23,7 +23,10 @@ Code Generator 1 creates the **Function API**, the middleware-independent
 templates driven by ``tools/generate_adapter.py``.
 
 The Function API only **declares** the interface: types, constants and methods. It
-contains no implementation. The implementation of the API is the Function Adapter.
+contains no implementation. The implementation is split: the Function Adapter
+implements ``Init`` / ``Step`` / ``Terminate``, the Middleware Abstraction Layer
+implements the getters and setters. The middleware calls ``Init``, ``Step`` and
+``Terminate``.
 
 Status of the code generators
 -----------------------------
@@ -41,17 +44,20 @@ Status of the code generators
      - ``<function>_api.*``
      - Implemented
    * - Code Generator 2
-     - Function Adapter (API implementation)
+     - Function Adapter (``Init`` / ``Step`` / ``Terminate``)
      - ``<function>_fad.*``
-     - Under discussion
+     - Middleware specific, not part of the framework
    * - Code Generator 3
-     - Middleware Abstraction Layer
+     - Middleware Abstraction Layer (getters and setters)
      - ``<function>_mw.*``
-     - Under discussion
+     - Middleware specific, not part of the framework
 
-The content and the ownership of Code Generator 2 and 3 are not decided yet. The
-folder layout below already reserves their place, but Code Generator 1 creates only
-the ``api`` part.
+Code Generator 2 and 3 are middleware specific (for example for VAPI) and are not part
+of the Automotive API Framework. The concept works without them: the Function Adapter
+and the Middleware Abstraction Layer are written by hand, and Code Generator 2 and 3
+support this work where a middleware provides them (see
+:doc:`code_generator_explanation_slides`). The folder layout below already reserves
+their place, but Code Generator 1 creates only the ``api`` part.
 
 Usage
 -----
@@ -134,9 +140,9 @@ Generated folder layout
    * - ``_api``
      - Function API (interface contract) - Code Generator 1
    * - ``_fad``
-     - Function Adapter (API implementation) - Code Generator 2
+     - Function Adapter (``Init`` / ``Step`` / ``Terminate``) - Code Generator 2
    * - ``_mw``
-     - Middleware Abstraction Layer - Code Generator 3
+     - Middleware Abstraction Layer (getters and setters) - Code Generator 3
 
 Mapping from ``.afs`` to the Function API
 -----------------------------------------
@@ -265,8 +271,9 @@ Extract of ``speed_hazard_detection_api.h`` generated from
 
 In C, the API is a set of functions on an opaque ``SpeedHazardDetection_Context``
 handle; in Rust, it is the trait ``SpeedHazardDetectionApi``. The C context structure,
-the Rust struct implementing the trait and all method bodies belong to the Function
-Adapter.
+the Rust struct implementing the trait and the method bodies belong to the
+implementation: ``Init`` / ``Step`` / ``Terminate`` to the Function Adapter, the getters
+and setters to the Middleware Abstraction Layer.
 
 Limitations
 -----------
