@@ -694,12 +694,10 @@ namespace afd
         wxString metaModelFile = kMetaModelFileName;
         wxString vspecDirectory;
         wxString apiOutputDirectory;
-        wxString enumsDirectory;
         bool disableSyntaxCheckBeforeSaving = false;
         config->Read(kMetaModelFileConfigKey, &metaModelFile);
         config->Read(kVspecDirectoryConfigKey, &vspecDirectory);
         config->Read(kCreateApiOutputDirConfigKey, &apiOutputDirectory);
-        config->Read(kCreateApiEnumsDirConfigKey, &enumsDirectory);
         config->Read(kDisableSyntaxCheckBeforeSavingConfigKey, &disableSyntaxCheckBeforeSaving, false);
 
         MetaModel metaModel;
@@ -719,7 +717,6 @@ namespace afd
         wxTextCtrl* metaModelControl = new wxTextCtrl(&dialog, wxID_ANY, metaModelFile);
         wxTextCtrl* vspecControl = new wxTextCtrl(&dialog, wxID_ANY, vspecDirectory);
         wxTextCtrl* apiOutputControl = new wxTextCtrl(&dialog, wxID_ANY, apiOutputDirectory);
-        wxTextCtrl* enumsControl = new wxTextCtrl(&dialog, wxID_ANY, enumsDirectory);
         wxCheckBox* disableSyntaxCheckControl = new wxCheckBox(
             &dialog, wxID_ANY, "Syntax check disabled before saving the file.");
         disableSyntaxCheckControl->SetValue(disableSyntaxCheckBeforeSaving);
@@ -795,9 +792,9 @@ namespace afd
                      const wxString version = ToWx(GetGitTagAndVersion("VSS version: ", path));
                      return version.IsEmpty() ? wxString("Version: unknown") : version;
                  });
-        addField("Generated API folder", apiOutputControl, false, nullptr,
-                 [](const wxString&) { return wxString(); });
-        addField("Shared enums folder", enumsControl, false, nullptr,
+        // One folder for all generated code: <folder>/<language>/<function>/api|adapter|middleware
+        // and the shared enums in <folder>/<language>/common.
+        addField("Generated code folder", apiOutputControl, false, nullptr,
                  [](const wxString&) { return wxString(); });
 
         dialogSizer->Add(fields, 1, wxEXPAND | wxALL, 12);
@@ -814,7 +811,10 @@ namespace afd
         config->Write(kMetaModelFileConfigKey, metaModelControl->GetValue());
         config->Write(kVspecDirectoryConfigKey, vspecControl->GetValue());
         config->Write(kCreateApiOutputDirConfigKey, apiOutputControl->GetValue());
-        config->Write(kCreateApiEnumsDirConfigKey, enumsControl->GetValue());
+        if (config->HasEntry(kCreateApiEnumsDirConfigKey))
+        {
+            config->DeleteEntry(kCreateApiEnumsDirConfigKey);  // old "Shared enums folder" setting
+        }
         config->Write(kDisableSyntaxCheckBeforeSavingConfigKey, disableSyntaxCheckControl->GetValue());
         config->Flush();
         SetStatusText("Global settings updated", 0);
@@ -1812,23 +1812,22 @@ namespace afd
             outputArg = wxString::Format(" --output-dir \"%s\"", outputDir);
         }
 
-        // --- Shared enums directory (optional, configured in Settings) ---
-        // When it is not set, the generator uses <output>/<language>/common. The enums file is
-        // created there if it is missing and left untouched when it already exists for the
-        // current meta model version.
-        wxString enumsDir;
-        wxConfigBase::Get()->Read(kCreateApiEnumsDirConfigKey, &enumsDir);
-        wxString enumsArg;
-        if (!enumsDir.IsEmpty() && wxFileName::DirExists(enumsDir))
-        {
-            enumsArg = wxString::Format(" --enums-dir \"%s\"", enumsDir);
-        }
+        // --- Shared enums ---
+        // Always <output>/<language>/common (no --enums-dir): every language has its own enums
+        // file, and the C and C++ files have the same name, so they must not share one folder.
+        // The enums file is created if it is missing and left untouched when it already exists
+        // for the current meta model version.
+
+        // --- Generated parts ---
+        // C++: Function API (Code Generator 1) plus the Function Adapter and Middleware
+        // Abstraction skeletons (step 1, placeholders). C and Rust: API only.
+        const wxString partsArg = (languageArg == "cpp") ? " --parts api,adapter,middleware" : "";
 
         wxArrayString output, errors;
         const long rc = RunPythonScript(
             "generate_adapter.py",
             wxString::Format("\"%s\" --language %s%s%s",
-                             afsPath, languageArg, outputArg, enumsArg),
+                             afsPath, languageArg, outputArg, partsArg),
             output, errors);
 
         wxString result;
@@ -1837,8 +1836,11 @@ namespace afd
 
         if (rc == 0)
         {
-            wxMessageBox("Function API generated successfully (" + selectedLanguage + ").\n\n" + result +
-                         "\n(Output folder and enums folder can be changed in Settings. "
+            wxMessageBox(wxString(languageArg == "cpp"
+                                      ? "Function API, Function Adapter skeleton and Middleware Abstraction skeleton"
+                                      : "Function API") +
+                         " generated successfully (" + selectedLanguage + ").\n\n" + result +
+                         "\n(The generated code folder can be changed in Settings. "
                          "Default: the \"generated\" folder of the function_designer project.)",
                          kApplicationName, wxOK | wxICON_INFORMATION, this);
         }
@@ -1887,8 +1889,7 @@ namespace afd
         wxMessageBox( title + "\nThe automatic syntax check performed before saving a file to disk can be disabled.\n" +
                      "\nAdd 'null' to mandatory properties so that they are accepted by the syntax check.\n"         
                      "\nThe supervision node on the Scheduling collection is editable in the 'Edit scheduling item' dialog.\n" +
-                     "\nExisting *.afs files can be opened by dragging and dropping them onto the application window.\n" +
-                     "\nAPI creation is not implemented yet.",
+                     "\nExisting *.afs files can be opened by dragging and dropping them onto the application window.\n",
                      kApplicationName,
                      wxOK | wxICON_INFORMATION, this);
     } 

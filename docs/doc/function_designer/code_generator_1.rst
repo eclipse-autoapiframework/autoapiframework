@@ -84,13 +84,15 @@ Usage
        ``function_designer`` project; the current directory if the project is not found.
    * - ``--enums-dir <dir>``
      - Folder for the shared enums file. Default: ``<output-dir>/<language>/common``.
+       Use one folder per language: the C and C++ enums files have the same name.
    * - ``--skip-validation``
      - Do not run the full validation before generating.
    * - ``--help``, ``--version``
      - Show help or version.
 
-In the GUI, the same generator runs with **Create API**. The output folder and the
-enums folder can be set in *Settings*.
+In the GUI, the same generator runs with **Create API**. The output folder is set in
+*Settings* (*Generated code folder*). The shared enums always go to
+``<folder>/<language>/common``.
 
 Exit codes: ``0`` code generated, ``1`` validation or generation failed, ``2`` usage
 error.
@@ -168,7 +170,9 @@ Mapping from ``.afs`` to the Function API
      - ``void ..._Set_...(..._Context* ctx, bool value)``
      - ``fn set_...(&mut self, value: bool)``
    * - ``runtimeCompanion.qualityCode``
-     - ``DataQuality Get_..._Qualifier() const`` / ``Set_..._Qualifier(...)``
+     - The getter returns, and the setter takes, a struct with ``value`` and
+       ``quality`` (``Vehicle_Speed_Data Get_Vehicle_Speed() const``), so value and
+       quality are always read or written together, in one call
      - ``..._Get_..._Qualifier(ctx)`` / ``..._Set_..._Qualifier(ctx, value)``
      - ``get_..._qualifier`` / ``set_..._qualifier``
    * - Parameter
@@ -246,6 +250,13 @@ Extract of ``speed_hazard_detection_api.h`` generated from
    class SpeedHazardDetection
    {
    public:
+       // Signal data: value and quality in one struct, read or written in one call
+       struct Vehicle_Speed_Data
+       {
+           float value{0.0F};   // km/h [0.0 .. 300.0]
+           DataQuality quality{DataQuality::uninitialized};
+       };
+       ...
        // Parameters (tunable: false)
        static constexpr float         kVehicle_Chassis_SpeedHazardForward      = 10.0F;   // percent [0.0 .. 100.0]
        static constexpr std::uint32_t kVehicle_Chassis_HazardRequestDurationMs = 3000U;   // ms [0 .. 600000]
@@ -258,12 +269,10 @@ Extract of ``speed_hazard_detection_api.h`` generated from
        FunctionResult Terminate();  // runType: terminate, ASIL QM
 
        // Inputs
-       float       Get_Vehicle_Speed() const;    // km/h [0.0 .. 300.0]
-       DataQuality Get_Vehicle_Speed_Qualifier() const;
+       Vehicle_Speed_Data Get_Vehicle_Speed() const;    // km/h [0.0 .. 300.0]
        ...
        // Outputs
-       void Set_Vehicle_Body_Lights_Hazard_Request(bool value);
-       void Set_Vehicle_Body_Lights_Hazard_Request_Qualifier(DataQuality value);
+       void Set_Vehicle_Body_Lights_Hazard_Request(Vehicle_Body_Lights_Hazard_Request_Data value);
        ...
    };
 

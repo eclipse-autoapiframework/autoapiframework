@@ -26,12 +26,15 @@
 #         common/autoapiframework_enums.h
 #         speed_hazard_detection/
 #           api/         speed_hazard_detection_api.h     <- Code Generator 1 (this script)
-#           adapter/     speed_hazard_detection_fad.h/.cpp <- Code Generator 2 (not here)
-#           middleware/  speed_hazard_detection_mw.h/.cpp  <- Code Generator 3 (not here)
+#           adapter/     speed_hazard_detection_fad.h/.cpp <- skeleton, step 1 (--parts, draft)
+#           middleware/  speed_hazard_detection_mw.cpp     <- skeleton, step 1 (--parts, draft)
 #       c/ and rust/ use the same layout (files: _api.h and _api.rs).
 #
 # EXPECTATIONS:
-#   - Only <function_name>/api/<function_name>_api.<ext> and common/ are written.
+#   - By default only <function_name>/api/<function_name>_api.<ext> and common/ are written.
+#   - --parts api,adapter,middleware also writes the Function Adapter and the Middleware
+#     Abstraction (first version, C++ only): the adapter implements Init/Step/Terminate and
+#     calls the getters/setters; the middleware abstraction implements the getters/setters.
 #   - The api header includes the shared enums file with a relative path, so
 #     the generated files compile without extra include directories.
 #   - The script validates the .afs before generating (fail fast).
@@ -172,6 +175,37 @@ def _cpp_literal(value: object, data_type: str) -> str:
     return _cpp_suffix(value, data_type)
 
 
+def _signal_default(signal) -> str:
+    """
+    Typed C++ initial value of a signal: its defaultValue from the .afs file, or the
+    zero value of its data type when no defaultValue is given.
+    """
+    if getattr(signal, "defaultValue", None) is None:
+        return _cpp_default_value(signal.dataType)
+    return _cpp_suffix(signal.defaultValue, signal.dataType)
+
+
+def _has_quality(signal) -> bool:
+    """True when the signal has a runtime quality code (runtimeCompanion.qualityCode)."""
+    companion = getattr(signal, "runtimeCompanion", None)
+    return bool(companion and companion.qualityCode)
+
+
+def _signal_type(signal, owner: str = "") -> str:
+    """
+    C++ type a getter returns or a setter takes for a signal.
+    A signal with a quality code uses a struct with value and quality, so both are
+    read or written in one call (consistent pair, quality cannot be forgotten):
+    Vehicle.Speed -> Vehicle_Speed_Data. The struct is declared in the Function API
+    class; `owner` (the class name) qualifies it for use outside the class.
+    A signal without a quality code uses its plain C++ type.
+    """
+    if not _has_quality(signal):
+        return _cpp_type(signal.dataType)
+    name = f"{_cpp_identifier(signal.name)}_Data"
+    return f"{owner}::{name}" if owner else name
+
+
 def _runnable_method(function_name: str) -> str:
     """
     Extract just the method part from a qualified runnable name.
@@ -274,6 +308,9 @@ def _build_jinja_env() -> Environment:
     env.filters["cpp_suffix"]        = _cpp_suffix
     env.filters["cpp_default_value"] = _cpp_default_value
     env.filters["runnable_method"]   = _runnable_method
+    env.filters["signal_default"]    = _signal_default
+    env.filters["signal_type"]       = _signal_type
+    env.tests["with_quality"]        = _has_quality
     # Register custom filters — C
     env.filters["c_type"]            = _c_type
     # Register custom filters — Rust
@@ -350,6 +387,17 @@ _LANGUAGES = {
 }
 
 
+# Parts of the generated tree. "api" is Code Generator 1; "adapter" and "middleware" are
+# skeletons (step 1, placeholders for the real content), first version, C++ only.
+# The real content (step 2) is written by hand or by middleware-specific Code Generators 2 and 3.
+# part -> list of (template, file name suffix)
+_PARTS = ("api", "adapter", "middleware")
+_CPP_EXTRA_PARTS = {
+    "adapter":    [("fad.hpp.jinja2", "_fad.h"), ("fad.cpp.jinja2", "_fad.cpp")],
+    "middleware": [("mw.cpp.jinja2", "_mw.cpp")],
+}
+
+
 def _relative_include(target: Path, from_dir: Path) -> str:
     """Path of `target` relative to `from_dir`, with forward slashes (for #include)."""
     try:
@@ -395,13 +443,14 @@ def _compute_cpp_alignments(inputs, outputs, errors, params):
 # ---------------------------------------------------------------------------
 
 def generate(afs_path: Path, output_dir: Path, language: str = "cpp",
-             enums_dir: Path = None) -> list:
+             enums_dir: Path = None, parts=("api",)) -> list:
     """
     Code Generator 1: generates the Function API (interface contract) from an .afs file.
     language:  "cpp" and "c" generate <name>_api.h, "rust" generates <name>_api.rs
     output_dir: root of the generated tree, files go to
                <output_dir>/<language>/<name>/api/ (see the layout in the module header).
     enums_dir: directory for the shared enums file. Defaults to <output_dir>/<language>/common.
+    parts:     subset of "api", "adapter", "middleware". adapter and middleware: C++ only.
     Returns a list of generated file paths.
     Raises SystemExit on any error.
     """
@@ -441,11 +490,16 @@ def generate(afs_path: Path, output_dir: Path, language: str = "cpp",
     # Code Generator 1 only generates the Function API (interface contract):
     #   <output_dir>/<language>/common/autoapiframework_enums.<ext>      (shared by all functions)
     #   <output_dir>/<language>/<function_name>/api/<function_name>_api.<ext>
-    # The adapter/ (Code Generator 2) and middleware/ (Code Generator 3) folders are not created here.
+    # The adapter/ and middleware/ skeletons are created below only if requested with --parts.
     base_name = _to_snake_case(spec.name)
 
     if language not in _LANGUAGES:
         print(f"ERROR: Unknown language '{language}'. Use cpp, c, or rust.", file=sys.stderr)
+        raise SystemExit(1)
+    extra_parts = [p for p in parts if p != "api"]
+    if extra_parts and language != "cpp":
+        print(f"ERROR: --parts {','.join(extra_parts)} is only available for cpp (first version).",
+              file=sys.stderr)
         raise SystemExit(1)
     template_name, api_extension = _LANGUAGES[language]
     output_filename = f"{base_name}_api.{api_extension}"
@@ -510,8 +564,28 @@ def generate(afs_path: Path, output_dir: Path, language: str = "cpp",
         raise SystemExit(1)
 
     output_path = api_dir / output_filename
-    output_path.write_text(rendered, encoding="utf-8")
-    return [output_path]
+    generated = []
+    if "api" in parts:
+        output_path.write_text(rendered, encoding="utf-8")
+        generated.append(output_path)
+
+    # --- Function Adapter and Middleware Abstraction skeletons (step 1) ---
+    for part in extra_parts:
+        part_dir = language_root / base_name / part
+        part_dir.mkdir(parents=True, exist_ok=True)
+        part_context = dict(context,
+                            base_name=base_name,
+                            api_include=_relative_include(output_path, part_dir))
+        for part_template, suffix in _CPP_EXTRA_PARTS[part]:
+            try:
+                text = env.get_template(part_template).render(**part_context)
+            except Exception as exc:
+                print(f"ERROR: Template '{part_template}' rendering failed: {exc}", file=sys.stderr)
+                raise SystemExit(1)
+            part_path = part_dir / f"{base_name}{suffix}"
+            part_path.write_text(text, encoding="utf-8")
+            generated.append(part_path)
+    return generated
 
 
 # ---------------------------------------------------------------------------
@@ -526,8 +600,9 @@ Rust from an AutoAPI function specification file (.afs). The file is fully
 validated first (structure, types, enums and semantic rules); nothing is
 written if it is invalid.
 
-The adapter/ (Function Adapter) and middleware/ (Middleware Abstraction) parts
-of the generated tree belong to Code Generator 2 and 3 and are not created here.
+With --parts adapter,middleware (C++ only) it also creates the skeletons of the
+Function Adapter and the Middleware Abstraction (step 1, placeholders). The real
+content (step 2) is written by hand or by middleware-specific Code Generators 2 and 3.
 """
 
 _EPILOG = """\
@@ -548,6 +623,9 @@ examples:
   AutoAPIFunctionDesigner_CodeGen_1 speed_hazard_detection.afs
   AutoAPIFunctionDesigner_CodeGen_1 speed_hazard_detection.afs --language rust --output-dir out
   AutoAPIFunctionDesigner_CodeGen_1 f.afs --output-dir out --enums-dir shared/include
+  AutoAPIFunctionDesigner_CodeGen_1 f.afs --parts api,adapter,middleware
+      (draft, cpp only: also <out>/cpp/<function_name>/adapter/<function_name>_fad.h/.cpp
+       and <out>/cpp/<function_name>/middleware/<function_name>_mw.cpp)
 
 A file that is not found at the given path is also looked up next to the
 executable.
@@ -621,6 +699,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         ),
     )
     parser.add_argument(
+        "--parts",
+        default="api",
+        help=(
+            "Comma-separated parts to generate: api (Function API), adapter (Function Adapter "
+            "skeleton), middleware (Middleware Abstraction skeleton). adapter and middleware are a "
+            "first version, cpp only. "
+            "Default: api."
+        ),
+    )
+    parser.add_argument(
         "--skip-validation",
         action="store_true",
         help="Do not run the full validation (schema + semantic rules) before generating.",
@@ -642,12 +730,24 @@ def main(argv: Optional[List[str]] = None) -> int:
             return EXIT_FAILED
         print()
 
+    parts = [p.strip() for p in args.parts.split(",") if p.strip()]
+    unknown = [p for p in parts if p not in _PARTS]
+    if not parts or unknown:
+        print(f"ERROR: --parts: unknown part(s) {', '.join(unknown) or '(none)'}; "
+              f"use {', '.join(_PARTS)}.", file=sys.stderr)
+        return EXIT_USAGE
+    if args.language != "cpp" and parts != ["api"]:
+        print("ERROR: --parts adapter,middleware is only available for --language cpp.",
+              file=sys.stderr)
+        return EXIT_USAGE
+
     output_dir: Path = args.output_dir.resolve() if args.output_dir else default_output_dir(afs_path)
     enums_dir:  Path = args.enums_dir.resolve()  if args.enums_dir  else None
 
     print(f"Generating {args.language.upper()} code for: {afs_path.name}")
     try:
-        generated = generate(afs_path, output_dir, language=args.language, enums_dir=enums_dir)
+        generated = generate(afs_path, output_dir, language=args.language, enums_dir=enums_dir,
+                             parts=parts)
     except SystemExit as exc:  # generate() reports its errors on stderr
         return EXIT_FAILED if exc.code in (None, 0) else int(exc.code)
     for path in generated:

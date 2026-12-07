@@ -138,9 +138,12 @@ far as supported by the YAML writer.
 Limitations
 -----------
 
-'Create API' runs Code Generator 1 and generates only the Function API (interface contract)
-in C++, C or Rust; see :doc:`code_generator_1`. The Function Adapter (Code Generator 2) and
-the Middleware Abstraction Layer (Code Generator 3) are still under discussion.
+'Create API' runs Code Generator 1 and generates the Function API (interface contract)
+in C++, C or Rust; see :doc:`code_generator_1`. For C++, it also creates the skeletons of
+the Function Adapter and the Middleware Abstraction Layer (step 1, with placeholders). The
+real content of these two parts is written by hand, or with middleware-specific Code
+Generators 2 and 3, which are not part of the Automotive API Framework; see
+:doc:`code_generator_explanation_slides`.
 
 .. tip::
 
@@ -207,6 +210,11 @@ application for the change to take effect.
 If you select the root directory of a cloned VSS/VSpec repository, the Function
 Designer can automatically retrieve version information from it.
 
+The **Generated code folder** is where 'Create API' writes the generated code:
+``<folder>/<language>/<function>/api``, ``adapter`` and ``middleware``, and the shared
+enums in ``<folder>/<language>/common``. If it is empty, the ``generated`` folder of the
+``function_designer`` project is used.
+
 .. tip::
 
    The application checks the syntax before saving the specification. To skip
@@ -224,7 +232,10 @@ In addition to the help documentation, the application can check whether the
 COVESA tools are installed correctly. This information can help with
 troubleshooting and verifying that all required dependencies are available.
 
-The **Quick Tips** section provides concise guidance on using the Function Designer effectively, highlighting common tasks and best practices.
+The **Quick Tips** section provides concise guidance on using the Function Designer
+effectively: disabling the syntax check before saving, using ``null`` for mandatory
+properties, editing the supervision node of a scheduling item, and opening ``.afs`` files
+with drag and drop.
 
 .. figure:: figures/quick_tips.png
    :alt: quick tips
