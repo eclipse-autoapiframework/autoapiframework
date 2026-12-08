@@ -99,9 +99,10 @@ Usage
 
 In the GUI, the same generator runs with **Create API**. For C++ it generates all three
 parts (``--parts api,adapter,middleware``), for C and Rust the Function API. The output
-folder is set in
-*Settings* (*Generated code folder*). The shared enums always go to
-``<folder>/<language>/common``.
+folder is set in *Settings* (*Generated code folder*). The shared enums always go to
+``<folder>/<language>/common``. The code is generated from the ``.afs`` file on disk:
+if the specification has unsaved changes, *Create API* asks you to save it first
+(*Save and Create API* or *Cancel*). Nothing is generated from an unsaved specification.
 
 Exit codes: ``0`` code generated, ``1`` validation or generation failed, ``2`` usage
 error.

@@ -102,7 +102,78 @@ namespace afd
             return value;
         }
 
-        wxString CellValue(const YamlNodePtr& entry, const std::string& key) 
+        /// Background of rows and fields that differ from the saved file (light yellow:
+        /// a change, not an error).
+        wxColour ChangedColour() { return wxColour(255, 243, 190); }
+
+        /// The collections that are compared with the saved file.
+        const std::vector<std::string>& ComparedCollections()
+        {
+            static const std::vector<std::string> keys = {
+                FunctionSpecification::kDataInterfacesKey, FunctionSpecification::kParametersKey,
+                FunctionSpecification::kSchedulingKey, FunctionSpecification::kErrorsKey};
+            return keys;
+        }
+
+        /// Text signature of a YAML node: keys and values only, without comments and layout.
+        std::string NodeSignature(const YamlNodePtr& node)
+        {
+            if (!node)
+            {
+                return "~";
+            }
+            if (node->IsScalar())
+            {
+                return "s" + std::to_string(node->GetScalar().size()) + ":" + node->GetScalar();
+            }
+            std::string result;
+            if (node->IsMap())
+            {
+                result = "{";
+                for (const auto& entry : node->GetMap())
+                {
+                    result += std::to_string(entry.first.size()) + ":" + entry.first + "=" +
+                              NodeSignature(entry.second) + ";";
+                }
+                return result + "}";
+            }
+            result = "[";
+            for (const YamlNodePtr& item : node->GetSequence())
+            {
+                result += NodeSignature(item) + ";";
+            }
+            return result + "]";
+        }
+
+        /// For every entry: true if it is new or changed compared with the saved entries.
+        /// Entries are matched by content, so moving or removing an entry does not mark the
+        /// others. @p removed receives the number of saved entries that no longer exist
+        /// (an edited entry counts as changed, not as removed + new).
+        std::vector<bool> ChangedEntries(const std::vector<YamlNodePtr>& entries,
+                                         std::vector<std::string> saved, std::size_t& removed)
+        {
+            std::vector<bool> changed;
+            changed.reserve(entries.size());
+            std::size_t changedCount = 0;
+            for (const YamlNodePtr& entry : entries)
+            {
+                const auto match = std::find(saved.begin(), saved.end(), NodeSignature(entry));
+                if (match != saved.end())
+                {
+                    saved.erase(match);
+                    changed.push_back(false);
+                }
+                else
+                {
+                    changed.push_back(true);
+                    ++changedCount;
+                }
+            }
+            removed = saved.size() > changedCount ? saved.size() - changedCount : 0;
+            return changed;
+        }
+
+        wxString CellValue(const YamlNodePtr& entry, const std::string& key)
         {
             if (!entry || !entry->IsMap()) 
             {
@@ -595,6 +666,7 @@ namespace afd
             return;
         }
         m_contentChanged = false;
+        RememberSavedState();
         UpdateSaveButtonState();
         AddRecentFile(path);
         SetStatusText("Written: " + path, 0);
@@ -649,6 +721,7 @@ namespace afd
             return;
         }
         m_contentChanged = false;
+        RememberSavedState();
         UpdateSaveButtonState();
         AddRecentFile(dialog.GetPath());
         SetStatusText("Written: " + dialog.GetPath(), 0);
@@ -1753,7 +1826,7 @@ namespace afd
         dialog.ShowModal();
     }
 
-    void MainFrame::OnCreateAPI(wxCommandEvent&)
+    void MainFrame::OnCreateAPI(wxCommandEvent& event)
     {
         if (!m_specification.IsLoaded())
         {
@@ -1774,6 +1847,29 @@ namespace afd
                          "The generator needs a saved file on disk.",
                          kApplicationName, wxOK | wxICON_WARNING, this);
             return;
+        }
+
+        // The generator reads the .afs file from disk: unsaved changes would be missing
+        if (m_contentChanged)
+        {
+            const wxString changes = DescribeUnsavedChanges();
+            wxMessageDialog unsavedDialog(this,
+                "The function specification has unsaved changes.\n\n" +
+                (changes.IsEmpty() ? wxString() : changes + "\n") +
+                "The Function API and the related source files are generated from the last "
+                "saved version and would be inconsistent with the current specification.\n\n"
+                "Save the specification and create the API?",
+                "Unsaved changes detected", wxOK | wxCANCEL | wxCANCEL_DEFAULT | wxICON_WARNING);
+            unsavedDialog.SetOKCancelLabels("Save and Create API", "Cancel");
+            if (unsavedDialog.ShowModal() != wxID_OK)
+            {
+                return;
+            }
+            OnSaveSpecification(event);
+            if (m_contentChanged)
+            {
+                return;   // not saved (syntax check failed, write error or Save as cancelled)
+            }
         }
 
         // --- Language selection (pre-selects the language used last time) ---
@@ -1936,6 +2032,7 @@ namespace afd
         }
         m_contentChanged = false;
         m_specification = std::move(specification);
+        RememberSavedState();
         AddRecentFile(path);
         m_newButton->Enable(false);
         GetMenuBar()->Enable(ID_NewSpecification, false);
@@ -2062,12 +2159,113 @@ namespace afd
             "Error collection (%d)",
             static_cast<int>(m_specification.GetCollection(FunctionSpecification::kErrorsKey).size())));
         UpdateCollectionButtonStates();
+        UpdateChangeHighlights();
     }
 
     void MainFrame::UpdateSaveButtonState()
     {
         GetMenuBar()->Enable(ID_SaveSpecification, m_contentChanged);
         m_saveButton->Enable(m_contentChanged);
+        UpdateChangeHighlights();
+    }
+
+    void MainFrame::RememberSavedState()
+    {
+        m_savedEntries.clear();
+        for (const std::string& key : ComparedCollections())
+        {
+            std::vector<std::string>& signatures = m_savedEntries[key];
+            for (const YamlNodePtr& entry : m_specification.GetCollection(key))
+            {
+                signatures.push_back(NodeSignature(entry));
+            }
+        }
+        m_savedName = m_specification.GetName();
+        m_savedVersion = m_specification.GetVersion();
+        m_savedDescription = m_specification.GetDescription();
+        UpdateChangeHighlights();
+    }
+
+    void MainFrame::UpdateChangeHighlights()
+    {
+        const std::pair<wxListCtrl*, const char*> lists[] = {
+            {m_signalList, FunctionSpecification::kDataInterfacesKey},
+            {m_parameterList, FunctionSpecification::kParametersKey},
+            {m_schedulingList, FunctionSpecification::kSchedulingKey},
+            {m_errorList, FunctionSpecification::kErrorsKey}};
+
+        for (const auto& list : lists)
+        {
+            if (!list.first)
+            {
+                continue;
+            }
+            const auto saved = m_savedEntries.find(list.second);
+            std::size_t removed = 0;
+            const std::vector<bool> changed = ChangedEntries(
+                m_specification.GetCollection(list.second),
+                saved != m_savedEntries.end() ? saved->second : std::vector<std::string>(), removed);
+
+            const long rows = std::min(static_cast<long>(list.first->GetItemCount()),
+                                       static_cast<long>(changed.size()));
+            for (long row = 0; row < rows; ++row)
+            {
+                list.first->SetItemBackgroundColour(
+                    row, changed[static_cast<std::size_t>(row)] ? ChangedColour()
+                                                                : list.first->GetBackgroundColour());
+            }
+        }
+
+        const auto highlightField = [this](wxTextCtrl* control, const std::string& saved,
+                                           const std::string& current)
+        {
+            if (!control)
+            {
+                return;
+            }
+            const bool changed = m_specification.IsLoaded() && saved != current;
+            control->SetBackgroundColour(changed ? ChangedColour()
+                                                 : wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOW));
+            control->Refresh();
+        };
+        highlightField(m_nameText, m_savedName, m_specification.GetName());
+        highlightField(m_versionText, m_savedVersion, m_specification.GetVersion());
+        highlightField(m_descriptionText, m_savedDescription, m_specification.GetDescription());
+    }
+
+    wxString MainFrame::DescribeUnsavedChanges() const
+    {
+        std::size_t changedEntries = 0;
+        std::size_t removedEntries = 0;
+        for (const std::string& key : ComparedCollections())
+        {
+            const auto saved = m_savedEntries.find(key);
+            std::size_t removed = 0;
+            const std::vector<bool> changed = ChangedEntries(
+                m_specification.GetCollection(key),
+                saved != m_savedEntries.end() ? saved->second : std::vector<std::string>(), removed);
+            changedEntries += static_cast<std::size_t>(std::count(changed.begin(), changed.end(), true));
+            removedEntries += removed;
+        }
+        const bool headerChanged = m_savedName != m_specification.GetName() ||
+                                   m_savedVersion != m_specification.GetVersion() ||
+                                   m_savedDescription != m_specification.GetDescription();
+
+        wxString text;
+        if (changedEntries > 0)
+        {
+            text += wxString::Format("Changed or new entries: %lu (highlighted in the tables)\n",
+                                     static_cast<unsigned long>(changedEntries));
+        }
+        if (removedEntries > 0)
+        {
+            text += wxString::Format("Removed entries: %lu\n", static_cast<unsigned long>(removedEntries));
+        }
+        if (headerChanged)
+        {
+            text += "Name, version or description changed (highlighted)\n";
+        }
+        return text;
     }
 
     void MainFrame::FillAttributes() 

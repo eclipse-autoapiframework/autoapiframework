@@ -134,6 +134,13 @@ The editor keeps the parsed YAML tree in memory. When the file is written, key
 order, block-style layout, folded descriptions, and quoting are preserved as
 far as supported by the YAML writer.
 
+.. tip::
+
+   Unsaved changes are highlighted in light yellow: the table rows that are new or changed since
+   the file was last read or saved, and the name, version and description fields. A value
+   changed back to its saved value is no longer highlighted. Before *Create API*, the
+   dialog for unsaved changes also shows how many entries were changed, added or removed.
+
   
 Limitations
 -----------

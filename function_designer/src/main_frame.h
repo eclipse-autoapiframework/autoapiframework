@@ -20,7 +20,9 @@
 
 #include <wx/wx.h>
 
+#include <map>
 #include <string>
+#include <vector>
 
 #include "function_specification.h"
 #include "meta_model.h"
@@ -113,9 +115,22 @@ namespace afd
         void UpdateCollectionButtonStates();
         void UpdateTitleAndStatus();
 
+        /// Stores the state of the specification as saved on disk (after load and save).
+        void RememberSavedState();
+        /// Highlights the rows and fields that differ from the saved state.
+        void UpdateChangeHighlights();
+        /// Short summary of the unsaved changes, e.g. "2 changed or new entries, 1 removed entry".
+        wxString DescribeUnsavedChanges() const;
+
         FunctionSpecification m_specification;
         MetaModel   m_metaModel;
         bool m_contentChanged = false;
+
+        /// Saved state: per collection, one signature per entry (order independent).
+        std::map<std::string, std::vector<std::string>> m_savedEntries;
+        std::string m_savedName;
+        std::string m_savedVersion;
+        std::string m_savedDescription;
 
         wxNotebook* m_notebook = nullptr;
         wxListCtrl* m_attributeList = nullptr;
