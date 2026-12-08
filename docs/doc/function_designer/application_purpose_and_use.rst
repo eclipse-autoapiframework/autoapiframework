@@ -234,7 +234,7 @@ troubleshooting and verifying that all required dependencies are available.
 
 The **Quick Tips** section provides concise guidance on using the Function Designer
 effectively: disabling the syntax check before saving, using ``null`` for mandatory
-properties, editing the supervision node of a scheduling item, and opening ``.afs`` files
+properties, not using the character ``-`` in the function name (use CamelCase), editing the supervision node of a scheduling item, and opening ``.afs`` files
 with drag and drop.
 
 .. figure:: figures/quick_tips.png

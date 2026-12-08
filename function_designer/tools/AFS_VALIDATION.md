@@ -151,6 +151,7 @@ sense within the AutoAPI meta model.
 
 | Rule | ID | What it checks |
 |---|---|---|
+| Function name | MR-FunctionName | Name must not contain `-` (it becomes the class name); use CamelCase |
 | FuSa requires ASIL | MR-FuSa | If `FuSa: true`, `ASIL` must be specified |
 | FuSa false redundant ASIL | MR-FuSaASIL | If `FuSa: false`, `ASIL` should not be set *(warning)* |
 | Unique interface names | MR-NameUnique | Two Data interfaces with the same VSS path |

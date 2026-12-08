@@ -94,6 +94,13 @@ def _semantic_checks(spec: FunctionSpecificationContent) -> List[str]:
     """
     errors: List[str] = []
 
+    # MR-FunctionName: the function name becomes the class name in the generated code
+    if "-" in spec.name:
+        errors.append(
+            f"[MR-FunctionName] Function specification name '{spec.name}' must not contain '-'. "
+            "Use CamelCase, e.g. SpeedHazardDetection."
+        )
+
     # MR-FuSa: safety-relevant interfaces must declare an ASIL level
     for di in spec.dataInterfaces:
         if di.FuSa and di.asil is None:

@@ -127,6 +127,9 @@ Rules that go beyond the structure of a single field:
 
    * - Rule
      - What it checks
+   * - ``MR-FunctionName``
+     - The function name does not contain ``-`` (it becomes the class name in the
+       generated code). Use CamelCase, e.g. ``SpeedHazardDetection``.
    * - ``MR-FuSa``
      - If ``FuSa: true``, ``ASIL`` must be specified for the Data interface.
    * - ``MR-NameUnique``

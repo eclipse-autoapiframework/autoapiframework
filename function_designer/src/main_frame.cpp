@@ -1521,7 +1521,11 @@ namespace afd
                     {
                         for (const auto& field : companion.second->GetMap())
                         {
-                            addField(ToWx(companion.first + "." + field.first), field.second, false);
+                            // qualityCode.datatype and qualityCode.enumRef are fixed by the meta model
+                            const bool isQualityCodeField = companion.first == kQualityCodeKey;
+                            const bool isDisabledField = isQualityCodeField &&
+                                (field.first == kDatatypeKey || field.first == kEnumRefKey);
+                            addField(ToWx(companion.first + "." + field.first), field.second, isDisabledField);
                         }
                     }
                 }
@@ -1887,7 +1891,8 @@ namespace afd
     {
         std::string title = "Quick Tips:\n";
         wxMessageBox( title + "\nThe automatic syntax check performed before saving a file to disk can be disabled.\n" +
-                     "\nAdd 'null' to mandatory properties so that they are accepted by the syntax check.\n"         
+                     "\nAdd 'null' to mandatory properties so that they are accepted by the syntax check.\n"
+                     "\nThe function name must not contain the character '-'. Use CamelCase instead, e.g. SpeedHazardDetection.\n"
                      "\nThe supervision node on the Scheduling collection is editable in the 'Edit scheduling item' dialog.\n" +
                      "\nExisting *.afs files can be opened by dragging and dropping them onto the application window.\n",
                      kApplicationName,

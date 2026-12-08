@@ -56,7 +56,7 @@ pub trait {{ spec.name }}Api {
     // Inputs
 {% for d in inputs %}
     fn get_{{ d.name | rust_identifier }}(&self) -> {{ d.dataType | rust_type }};
-{% if d.runtimeCompanion and d.runtimeCompanion.qualityCode %}
+{% if d is with_quality %}
     fn get_{{ d.name | rust_identifier }}_qualifier(&self) -> DataQuality;
 {% endif %}
 {% endfor %}
@@ -66,7 +66,7 @@ pub trait {{ spec.name }}Api {
     // Outputs
 {% for d in outputs %}
     fn set_{{ d.name | rust_identifier }}(&mut self, value: {{ d.dataType | rust_type }});
-{% if d.runtimeCompanion and d.runtimeCompanion.qualityCode %}
+{% if d is with_quality %}
     fn set_{{ d.name | rust_identifier }}_qualifier(&mut self, value: DataQuality);
 {% endif %}
 {% endfor %}

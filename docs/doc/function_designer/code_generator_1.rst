@@ -56,8 +56,10 @@ Code Generator 2 and 3 are middleware specific (for example for VAPI) and are no
 of the Automotive API Framework. The concept works without them: the Function Adapter
 and the Middleware Abstraction Layer are written by hand, and Code Generator 2 and 3
 support this work where a middleware provides them (see
-:doc:`code_generator_explanation_slides`). The folder layout below already reserves
-their place, but Code Generator 1 creates only the ``api`` part.
+:doc:`code_generator_explanation_slides`). For C++, Code Generator 1 can also create
+the skeletons of the Function Adapter and the Middleware Abstraction Layer (step 1,
+option ``--parts``): every function they must contain, with placeholders for the content.
+The content itself (step 2) is written by hand or by Code Generators 2 and 3.
 
 Usage
 -----
@@ -67,6 +69,7 @@ Usage
    AutoAPIFunctionDesigner_CodeGen_1 speed_hazard_detection.afs
    AutoAPIFunctionDesigner_CodeGen_1 speed_hazard_detection.afs --language rust --output-dir out
    AutoAPIFunctionDesigner_CodeGen_1 f.afs --output-dir out --enums-dir shared/include
+   AutoAPIFunctionDesigner_CodeGen_1 f.afs --parts api,adapter,middleware
 
    # without the executable
    python generate_adapter.py ..\examples\speed_hazard_detection.afs --language cpp
@@ -85,12 +88,18 @@ Usage
    * - ``--enums-dir <dir>``
      - Folder for the shared enums file. Default: ``<output-dir>/<language>/common``.
        Use one folder per language: the C and C++ enums files have the same name.
+   * - ``--parts <list>``
+     - Comma-separated parts to generate: ``api`` (Function API), ``adapter`` (Function
+       Adapter skeleton), ``middleware`` (Middleware Abstraction Layer skeleton).
+       ``adapter`` and ``middleware`` are available for ``cpp`` only. Default: ``api``.
    * - ``--skip-validation``
      - Do not run the full validation before generating.
    * - ``--help``, ``--version``
      - Show help or version.
 
-In the GUI, the same generator runs with **Create API**. The output folder is set in
+In the GUI, the same generator runs with **Create API**. For C++ it generates all three
+parts (``--parts api,adapter,middleware``), for C and Rust the Function API. The output
+folder is set in
 *Settings* (*Generated code folder*). The shared enums always go to
 ``<folder>/<language>/common``.
 
@@ -108,6 +117,8 @@ Processing steps
 3. The shared enums file is created if it is missing, and regenerated only when the
    meta model version in the ``.afs`` file differs from the one in the existing file.
 4. The Function API template of the selected language is rendered and written.
+5. With ``--parts``, the Function Adapter and the Middleware Abstraction Layer skeletons
+   are rendered and written (C++ only).
 
 Generated folder layout
 -----------------------
@@ -121,15 +132,22 @@ Generated folder layout
    |   +-- speed_hazard_detection/
    |       +-- api/
    |       |   +-- speed_hazard_detection_api.h    <- Code Generator 1
-   |       +-- adapter/                            <- reserved: Code Generator 2 (_fad.h/.cpp)
-   |       +-- middleware/                         <- reserved: Code Generator 3 (_mw.h/.cpp)
-   +-- c/      same layout: speed_hazard_detection_api.h,  common/autoapiframework_enums.h
-   +-- rust/   same layout: speed_hazard_detection_api.rs, common/autoapiframework_enums.rs
+   |       +-- adapter/
+   |       |   +-- speed_hazard_detection_fad.h    <- skeleton (--parts adapter)
+   |       |   +-- speed_hazard_detection_fad.cpp  <- skeleton (--parts adapter)
+   |       +-- middleware/
+   |           +-- speed_hazard_detection_mw.cpp   <- skeleton (--parts middleware)
+   +-- c/      common/autoapiframework_enums.h,  speed_hazard_detection/api/speed_hazard_detection_api.h
+   +-- rust/   common/autoapiframework_enums.rs, speed_hazard_detection/api/speed_hazard_detection_api.rs
 
 - One ``.afs`` file describes one function and gets one folder, named after the
   function in snake_case (``SpeedHazardDetection`` -> ``speed_hazard_detection``).
 - Several functions generated into the same output folder share one ``common/``.
-- The ``adapter/`` and ``middleware/`` folders are **not** created by Code Generator 1.
+- The ``adapter/`` and ``middleware/`` folders are created only with ``--parts``
+  (C++ only). They contain skeletons: the structure is complete and compiles, the
+  content is marked with ``TODO`` comments. Their content is not part of the framework:
+  it is written by hand, or by Code Generators 2 and 3, which can start from these
+  skeletons or generate their own code that fits the Function API.
 - The api file includes the enums file with a relative path
   (``../../common/autoapiframework_enums.h``), so no extra include directory is needed.
 
@@ -142,9 +160,53 @@ Generated folder layout
    * - ``_api``
      - Function API (interface contract) - Code Generator 1
    * - ``_fad``
-     - Function Adapter (``Init`` / ``Step`` / ``Terminate``) - Code Generator 2
+     - Function Adapter (``Init`` / ``Step`` / ``Terminate``) - skeleton by Code
+       Generator 1, content by hand or Code Generator 2
    * - ``_mw``
-     - Middleware Abstraction Layer (getters and setters) - Code Generator 3
+     - Middleware Abstraction Layer (getters and setters) - skeleton by Code
+       Generator 1, content by hand or Code Generator 3
+
+Shared enums
+------------
+
+The shared enums file contains only the enums of the meta model whose values exist at
+**runtime**, that is, values that the generated code returns, stores or passes on:
+
+.. list-table:: Enums in the shared file
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Enum
+     - Used in the generated code as
+   * - ``FunctionResult``
+     - Return type of ``Init`` / ``Step`` / ``Terminate``.
+   * - ``DataQuality``
+     - Quality of a signal (``quality`` field of the value + quality struct).
+   * - ``ErrorSeverity``
+     - Type of the ``k<Error>_Severity`` constants of the error interfaces.
+
+The other enums of the meta model (``ASIL``, ``Direction``, ``RunType``,
+``SupervisionType``) are **design-time** information. Their values are fixed in the
+``.afs`` file, and Code Generator 1 uses them to decide which code it writes, so no
+enum type is needed in the code:
+
+.. list-table:: Design-time enums
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Enum
+     - Becomes in the generated code
+   * - ``Direction``
+     - A getter (``input``) or a setter (``output``).
+   * - ``RunType``
+     - ``Init`` / ``Step`` / ``Terminate``, and ``kStepCycleTimeMs`` for a cyclic runnable.
+   * - ``SupervisionType``
+     - ``kStepMaxExecutionTimeMs`` for deadline supervision.
+   * - ``ASIL``
+     - A comment at the runnable.
+
+If one of them is needed at runtime later (for example by the middleware), it can be
+added to the enums template.
 
 Mapping from ``.afs`` to the Function API
 -----------------------------------------
@@ -292,6 +354,7 @@ Limitations
   contain the parts for error interfaces.
 - The cycle time constant has a fixed name (``kStepCycleTimeMs``). A function with
   more than one cyclic runnable would generate duplicate constants.
-- The C++ API currently contains private member variables for the signal values.
-  How the Function API and the Function Adapter are split exactly depends on the
-  decisions for Code Generator 2.
+- Array signals (for example ``float[]``) are not supported yet: the generated C++
+  code does not compile for them.
+- The value + quality struct is generated for C++ only. In C and Rust, value and
+  quality are still read and written with two separate calls.

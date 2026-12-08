@@ -186,9 +186,15 @@ def _signal_default(signal) -> str:
 
 
 def _has_quality(signal) -> bool:
-    """True when the signal has a runtime quality code (runtimeCompanion.qualityCode)."""
+    """True when the signal has a runtime quality code with a name.
+
+    A qualityCode node with an empty name (cleaned in the Function Designer) means
+    "no qualifier": the signal is then generated without quality.
+    """
     companion = getattr(signal, "runtimeCompanion", None)
-    return bool(companion and companion.qualityCode)
+    quality = companion.qualityCode if companion else None
+    name = (quality.name or "").strip() if quality else ""
+    return bool(name) and name.lower() not in ("null", "~")
 
 
 def _signal_type(signal, owner: str = "") -> str:
@@ -415,11 +421,11 @@ def _compute_cpp_alignments(inputs, outputs, errors, params):
     all_members = []
     for d in inputs:
         all_members.append((_cpp_type(d.dataType), f"m_{_cpp_identifier(d.name)}"))
-        if d.runtimeCompanion and d.runtimeCompanion.qualityCode:
+        if _has_quality(d):
             all_members.append(("DataQuality", f"m_{_cpp_identifier(d.name)}_Qualifier"))
     for d in outputs:
         all_members.append((_cpp_type(d.dataType), f"m_{_cpp_identifier(d.name)}"))
-        if d.runtimeCompanion and d.runtimeCompanion.qualityCode:
+        if _has_quality(d):
             all_members.append(("DataQuality", f"m_{_cpp_identifier(d.name)}_Qualifier"))
     for e in errors:
         all_members.append((_cpp_type(e.dataType), f"m_{_cpp_identifier(e.name)}"))

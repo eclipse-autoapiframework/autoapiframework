@@ -67,7 +67,7 @@ FunctionResult {{ spec.name }}_{{ s.functionName | runnable_method }}({{ spec.na
 /* Inputs */
 {% for d in inputs %}
 {{ d.dataType | c_type }} {{ spec.name }}_Get_{{ d.name | cpp_identifier }}(const {{ spec.name }}_Context* ctx);
-{% if d.runtimeCompanion and d.runtimeCompanion.qualityCode %}
+{% if d is with_quality %}
 DataQuality {{ spec.name }}_Get_{{ d.name | cpp_identifier }}_Qualifier(const {{ spec.name }}_Context* ctx);
 {% endif %}
 {% endfor %}
@@ -77,7 +77,7 @@ DataQuality {{ spec.name }}_Get_{{ d.name | cpp_identifier }}_Qualifier(const {{
 /* Outputs */
 {% for d in outputs %}
 void {{ spec.name }}_Set_{{ d.name | cpp_identifier }}({{ spec.name }}_Context* ctx, {{ d.dataType | c_type }} value);
-{% if d.runtimeCompanion and d.runtimeCompanion.qualityCode %}
+{% if d is with_quality %}
 void {{ spec.name }}_Set_{{ d.name | cpp_identifier }}_Qualifier({{ spec.name }}_Context* ctx, DataQuality value);
 {% endif %}
 {% endfor %}
