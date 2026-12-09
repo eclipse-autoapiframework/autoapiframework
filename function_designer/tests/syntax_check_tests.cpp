@@ -113,7 +113,7 @@ namespace
         const std::string from = "description: Current vehicle speed value.";
         const std::size_t pos = yaml.find(from);
         Require(pos != std::string::npos, "test setup: description line not found in the example");
-        yaml.replace(pos, from.size(), "description:");
+        yaml.replace(pos, from.size(), "description: null");
 
         std::string error;
         Require(Validate(mm, yaml, error),
