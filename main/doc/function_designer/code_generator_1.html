@@ -1,0 +1,1221 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Code Generator 1: Function API &#8212; Eclipse Automotive API Framework  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/score.css?v=6e51530f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/score_needs.css?v=e97392eb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/score_design.css?v=d9fd870c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/libs/html/datatables.min.css?v=4b4fd840" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=5e1b6797" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=803738c0" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=7ce7bdb0" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/jquery.js?v=5d32c60e"></script>
+    <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
+    <script src="../../_static/sphinx-needs/libs/html/datatables.min.js?v=8a4aee21"></script>
+    <script src="../../_static/sphinx-needs/libs/html/datatables_loader.js?v=a2cae175"></script>
+    <script src="../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'doc/function_designer/code_generator_1';</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Necessary Activities" href="../certification/activities.html" />
+    <link rel="prev" title="Code Generation Explained Slides" href="code_generator_explanation_slides.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Eclipse Automotive API Framework</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../standardization/standardization.html">
+    Standardized Application API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../requirements/requirements.html">
+    Requirements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model_purpose.html">
+    Purpose of the Meta Model
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model.html">
+    Meta Model
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model_function_adapter.html">
+    Function Adapter
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/function_specification_file.html">
+    Function Specification File
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/function_specification_examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/examples/speed_hazard_detection_example.html">
+    SpeedHazardDetection Example
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/examples/vehicle_speed_fusion_multirate_example.html">
+    VehicleSpeedFusion Multi-Rate Example
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/examples/wheel_speed_plausibility_check_example.html">
+    WheelSpeedPlausibilityCheck Error and Supervision Example
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../runtime_specification/runtime_specification_file.html">
+    Software Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../runtime_specification/summary.html">
+    Summary
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="dependencies_and_build.html">
+    Dependencies and Build
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="application_purpose_and_use.html">
+    Application Purpose and Use
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="function_designer_configuration.html">
+    Function Specification Authoring
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="executables.html">
+    Executables
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="yaml_comments.html">
+    YAML comments in AFS files
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="code_generation_intro.html">
+    Code Generation: Introduction
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="tool_selection.html">
+    Tool Selection: Pydantic & Jinja2
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="python_tooling.html">
+    Python Tooling: Validation and Code Generation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="afs_validation.html">
+    AFS Validation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="code_generator_explanation_slides.html">
+    Code Generation Explained Slides
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="#">
+    Code Generator 1: Function API
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../certification/activities.html">
+    Necessary Activities
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../certification/iso26262_checklist.html">
+    ISO 26262 Work-Product Checklist
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../certification/v-model_diagram.html">
+    V-Model diagram
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../standardization/standardization.html">
+    Standardized Application API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../requirements/requirements.html">
+    Requirements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model_purpose.html">
+    Purpose of the Meta Model
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model.html">
+    Meta Model
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model_function_adapter.html">
+    Function Adapter
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/function_specification_file.html">
+    Function Specification File
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/function_specification_examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/examples/speed_hazard_detection_example.html">
+    SpeedHazardDetection Example
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/examples/vehicle_speed_fusion_multirate_example.html">
+    VehicleSpeedFusion Multi-Rate Example
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/examples/wheel_speed_plausibility_check_example.html">
+    WheelSpeedPlausibilityCheck Error and Supervision Example
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../runtime_specification/runtime_specification_file.html">
+    Software Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../runtime_specification/summary.html">
+    Summary
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="dependencies_and_build.html">
+    Dependencies and Build
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="application_purpose_and_use.html">
+    Application Purpose and Use
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="function_designer_configuration.html">
+    Function Specification Authoring
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="executables.html">
+    Executables
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="yaml_comments.html">
+    YAML comments in AFS files
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code_generation_intro.html">
+    Code Generation: Introduction
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="tool_selection.html">
+    Tool Selection: Pydantic & Jinja2
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="python_tooling.html">
+    Python Tooling: Validation and Code Generation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="afs_validation.html">
+    AFS Validation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code_generator_explanation_slides.html">
+    Code Generation Explained Slides
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    Code Generator 1: Function API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../certification/activities.html">
+    Necessary Activities
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../certification/iso26262_checklist.html">
+    ISO 26262 Work-Product Checklist
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../certification/v-model_diagram.html">
+    V-Model diagram
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Code Generator 1: Function API</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="code-generator-1-function-api">
+<h1>Code Generator 1: Function API<a class="headerlink" href="#code-generator-1-function-api" title="Link to this heading">#</a></h1>
+<p>Code Generator 1 creates the <strong>Function API</strong>, the middleware-independent
+<strong>interface contract</strong> of one function, from its <code class="docutils literal notranslate"><span class="pre">.afs</span></code> file. It is a set of Jinja2
+templates driven by <code class="docutils literal notranslate"><span class="pre">tools/generate_adapter.py</span></code>.</p>
+<p>The Function API only <strong>declares</strong> the interface: types, constants and methods. It
+contains no implementation. The implementation is split: the Function Adapter
+implements <code class="docutils literal notranslate"><span class="pre">Init</span></code> / <code class="docutils literal notranslate"><span class="pre">Step</span></code> / <code class="docutils literal notranslate"><span class="pre">Terminate</span></code>, the Middleware Abstraction Layer
+implements the getters and setters. The middleware calls <code class="docutils literal notranslate"><span class="pre">Init</span></code>, <code class="docutils literal notranslate"><span class="pre">Step</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Terminate</span></code>.</p>
+<section id="status-of-the-code-generators">
+<h2>Status of the code generators<a class="headerlink" href="#status-of-the-code-generators" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 40.0%" />
+<col style="width: 18.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Generator</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Files</p></th>
+<th class="head"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Code Generator 1</p></td>
+<td><p>Function API (interface contract)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;function&gt;_api.*</span></code></p></td>
+<td><p>Implemented</p></td>
+</tr>
+<tr class="row-odd"><td><p>Code Generator 2</p></td>
+<td><p>Function Adapter (<code class="docutils literal notranslate"><span class="pre">Init</span></code> / <code class="docutils literal notranslate"><span class="pre">Step</span></code> / <code class="docutils literal notranslate"><span class="pre">Terminate</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;function&gt;_fad.*</span></code></p></td>
+<td><p>Middleware specific, not part of the framework</p></td>
+</tr>
+<tr class="row-even"><td><p>Code Generator 3</p></td>
+<td><p>Middleware Abstraction Layer (getters and setters)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;function&gt;_mw.*</span></code></p></td>
+<td><p>Middleware specific, not part of the framework</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Code Generator 2 and 3 are middleware specific (for example for VAPI) and are not part
+of the Automotive API Framework. The concept works without them: the Function Adapter
+and the Middleware Abstraction Layer are written by hand, and Code Generator 2 and 3
+support this work where a middleware provides them (see
+<a class="reference internal" href="code_generator_explanation_slides.html"><span class="doc">Code Generation Explained Slides</span></a>). For C++, Code Generator 1 can also create
+the skeletons of the Function Adapter and the Middleware Abstraction Layer (step 1,
+option <code class="docutils literal notranslate"><span class="pre">--parts</span></code>): every function they must contain, with placeholders for the content.
+The content itself (step 2) is written by hand or by Code Generators 2 and 3.</p>
+</section>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">#</a></h2>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">AutoAPIFunctionDesigner_CodeGen_1</span> <span class="n">speed_hazard_detection</span><span class="p">.</span><span class="n">afs</span>
+<span class="n">AutoAPIFunctionDesigner_CodeGen_1</span> <span class="n">speed_hazard_detection</span><span class="p">.</span><span class="n">afs</span> <span class="p">-</span><span class="n">-language</span> <span class="n">rust</span> <span class="p">-</span><span class="n">-output-dir</span> <span class="n">out</span>
+<span class="n">AutoAPIFunctionDesigner_CodeGen_1</span> <span class="n">f</span><span class="p">.</span><span class="n">afs</span> <span class="p">-</span><span class="n">-output-dir</span> <span class="n">out</span> <span class="p">-</span><span class="n">-enums-dir</span> <span class="n">shared</span><span class="p">/</span><span class="n">include</span>
+<span class="n">AutoAPIFunctionDesigner_CodeGen_1</span> <span class="n">f</span><span class="p">.</span><span class="n">afs</span> <span class="p">-</span><span class="n">-parts</span> <span class="n">api</span><span class="p">,</span><span class="n">adapter</span><span class="p">,</span><span class="n">middleware</span>
+
+<span class="c"># without the executable</span>
+<span class="n">python</span> <span class="n">generate_adapter</span><span class="p">.</span><span class="n">py</span> <span class="p">..\</span><span class="n">examples</span><span class="p">\</span><span class="n">speed_hazard_detection</span><span class="p">.</span><span class="n">afs</span> <span class="p">-</span><span class="n">-language</span> <span class="nb">cpp</span>
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table" id="id1">
+<caption><span class="caption-number">Table 26 </span><span class="caption-text">Options</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--language</span> <span class="pre">cpp|c|rust</span></code></p></td>
+<td><p>Target language. Default: <code class="docutils literal notranslate"><span class="pre">cpp</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--output-dir</span> <span class="pre">&lt;dir&gt;</span></code></p></td>
+<td><p>Root of the generated tree. Default: the <code class="docutils literal notranslate"><span class="pre">generated</span></code> folder of the
+<code class="docutils literal notranslate"><span class="pre">function_designer</span></code> project; the current directory if the project is not found.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--enums-dir</span> <span class="pre">&lt;dir&gt;</span></code></p></td>
+<td><p>Folder for the shared enums file. Default: <code class="docutils literal notranslate"><span class="pre">&lt;output-dir&gt;/&lt;language&gt;/common</span></code>.
+Use one folder per language: the C and C++ enums files have the same name.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--parts</span> <span class="pre">&lt;list&gt;</span></code></p></td>
+<td><p>Comma-separated parts to generate: <code class="docutils literal notranslate"><span class="pre">api</span></code> (Function API), <code class="docutils literal notranslate"><span class="pre">adapter</span></code> (Function
+Adapter skeleton), <code class="docutils literal notranslate"><span class="pre">middleware</span></code> (Middleware Abstraction Layer skeleton).
+<code class="docutils literal notranslate"><span class="pre">adapter</span></code> and <code class="docutils literal notranslate"><span class="pre">middleware</span></code> are available for <code class="docutils literal notranslate"><span class="pre">cpp</span></code> only. Default: <code class="docutils literal notranslate"><span class="pre">api</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--skip-validation</span></code></p></td>
+<td><p>Do not run the full validation before generating.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--help</span></code>, <code class="docutils literal notranslate"><span class="pre">--version</span></code></p></td>
+<td><p>Show help or version.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In the GUI, the same generator runs with <strong>Create API</strong>. For C++ it generates all three
+parts (<code class="docutils literal notranslate"><span class="pre">--parts</span> <span class="pre">api,adapter,middleware</span></code>), for C and Rust the Function API. The output
+folder is set in <em>Settings</em> (<em>Generated code folder</em>). The shared enums always go to
+<code class="docutils literal notranslate"><span class="pre">&lt;folder&gt;/&lt;language&gt;/common</span></code>. The code is generated from the <code class="docutils literal notranslate"><span class="pre">.afs</span></code> file on disk:
+if the specification has unsaved changes, <em>Create API</em> asks you to save it first
+(<em>Save and Create API</em> or <em>Cancel</em>). Nothing is generated from an unsaved specification.</p>
+<p>Exit codes: <code class="docutils literal notranslate"><span class="pre">0</span></code> code generated, <code class="docutils literal notranslate"><span class="pre">1</span></code> validation or generation failed, <code class="docutils literal notranslate"><span class="pre">2</span></code> usage
+error.</p>
+</section>
+<section id="processing-steps">
+<h2>Processing steps<a class="headerlink" href="#processing-steps" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">.afs</span></code> file is fully validated (see <a class="reference internal" href="afs_validation.html"><span class="doc">AFS Validation</span></a>). If it is invalid,
+generation is aborted and nothing is written.</p></li>
+<li><p>Every parameter must have a <code class="docutils literal notranslate"><span class="pre">defaultValue</span></code>. A null value is accepted by the
+validation, but a constant cannot be generated without a value, so generation stops
+with an error that names the parameters.</p></li>
+<li><p>The shared enums file is created if it is missing, and regenerated only when the
+meta model version in the <code class="docutils literal notranslate"><span class="pre">.afs</span></code> file differs from the one in the existing file.</p></li>
+<li><p>The Function API template of the selected language is rendered and written.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">--parts</span></code>, the Function Adapter and the Middleware Abstraction Layer skeletons
+are rendered and written (C++ only).</p></li>
+</ol>
+</section>
+<section id="generated-folder-layout">
+<h2>Generated folder layout<a class="headerlink" href="#generated-folder-layout" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>generated/
++-- cpp/
+|   +-- common/
+|   |   +-- autoapiframework_enums.h            &lt;- Code Generator 1 (shared by all functions)
+|   +-- speed_hazard_detection/
+|       +-- api/
+|       |   +-- speed_hazard_detection_api.h    &lt;- Code Generator 1
+|       +-- adapter/
+|       |   +-- speed_hazard_detection_fad.h    &lt;- skeleton (--parts adapter)
+|       |   +-- speed_hazard_detection_fad.cpp  &lt;- skeleton (--parts adapter)
+|       +-- middleware/
+|           +-- speed_hazard_detection_mw.cpp   &lt;- skeleton (--parts middleware)
++-- c/      common/autoapiframework_enums.h,  speed_hazard_detection/api/speed_hazard_detection_api.h
++-- rust/   common/autoapiframework_enums.rs, speed_hazard_detection/api/speed_hazard_detection_api.rs
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>One <code class="docutils literal notranslate"><span class="pre">.afs</span></code> file describes one function and gets one folder, named after the
+function in snake_case (<code class="docutils literal notranslate"><span class="pre">SpeedHazardDetection</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">speed_hazard_detection</span></code>).</p></li>
+<li><p>Several functions generated into the same output folder share one <code class="docutils literal notranslate"><span class="pre">common/</span></code>.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">adapter/</span></code> and <code class="docutils literal notranslate"><span class="pre">middleware/</span></code> folders are created only with <code class="docutils literal notranslate"><span class="pre">--parts</span></code>
+(C++ only). They contain skeletons: the structure is complete and compiles, the
+content is marked with <code class="docutils literal notranslate"><span class="pre">TODO</span></code> comments. Their content is not part of the framework:
+it is written by hand, or by Code Generators 2 and 3, which can start from these
+skeletons or generate their own code that fits the Function API.</p></li>
+<li><p>The api file includes the enums file with a relative path
+(<code class="docutils literal notranslate"><span class="pre">../../common/autoapiframework_enums.h</span></code>), so no extra include directory is needed.</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table" id="id2">
+<caption><span class="caption-number">Table 27 </span><span class="caption-text">File suffixes</span><a class="headerlink" href="#id2" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 15.0%" />
+<col style="width: 85.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Suffix</p></th>
+<th class="head"><p>Layer</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">_api</span></code></p></td>
+<td><p>Function API (interface contract) - Code Generator 1</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">_fad</span></code></p></td>
+<td><p>Function Adapter (<code class="docutils literal notranslate"><span class="pre">Init</span></code> / <code class="docutils literal notranslate"><span class="pre">Step</span></code> / <code class="docutils literal notranslate"><span class="pre">Terminate</span></code>) - skeleton by Code
+Generator 1, content by hand or Code Generator 2</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">_mw</span></code></p></td>
+<td><p>Middleware Abstraction Layer (getters and setters) - skeleton by Code
+Generator 1, content by hand or Code Generator 3</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="shared-enums">
+<h2>Shared enums<a class="headerlink" href="#shared-enums" title="Link to this heading">#</a></h2>
+<p>The shared enums file contains only the enums of the meta model whose values exist at
+<strong>runtime</strong>, that is, values that the generated code returns, stores or passes on:</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id3">
+<caption><span class="caption-number">Table 28 </span><span class="caption-text">Enums in the shared file</span><a class="headerlink" href="#id3" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Enum</p></th>
+<th class="head"><p>Used in the generated code as</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FunctionResult</span></code></p></td>
+<td><p>Return type of <code class="docutils literal notranslate"><span class="pre">Init</span></code> / <code class="docutils literal notranslate"><span class="pre">Step</span></code> / <code class="docutils literal notranslate"><span class="pre">Terminate</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DataQuality</span></code></p></td>
+<td><p>Quality of a signal (<code class="docutils literal notranslate"><span class="pre">quality</span></code> field of the value + quality struct).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ErrorSeverity</span></code></p></td>
+<td><p>Type of the <code class="docutils literal notranslate"><span class="pre">k&lt;Error&gt;_Severity</span></code> constants of the error interfaces.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The other enums of the meta model (<code class="docutils literal notranslate"><span class="pre">ASIL</span></code>, <code class="docutils literal notranslate"><span class="pre">Direction</span></code>, <code class="docutils literal notranslate"><span class="pre">RunType</span></code>,
+<code class="docutils literal notranslate"><span class="pre">SupervisionType</span></code>) are <strong>design-time</strong> information. Their values are fixed in the
+<code class="docutils literal notranslate"><span class="pre">.afs</span></code> file, and Code Generator 1 uses them to decide which code it writes, so no
+enum type is needed in the code:</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id4">
+<caption><span class="caption-number">Table 29 </span><span class="caption-text">Design-time enums</span><a class="headerlink" href="#id4" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Enum</p></th>
+<th class="head"><p>Becomes in the generated code</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Direction</span></code></p></td>
+<td><p>A getter (<code class="docutils literal notranslate"><span class="pre">input</span></code>) or a setter (<code class="docutils literal notranslate"><span class="pre">output</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RunType</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Init</span></code> / <code class="docutils literal notranslate"><span class="pre">Step</span></code> / <code class="docutils literal notranslate"><span class="pre">Terminate</span></code>, and <code class="docutils literal notranslate"><span class="pre">kStepCycleTimeMs</span></code> for a cyclic runnable.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SupervisionType</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kStepMaxExecutionTimeMs</span></code> for deadline supervision.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ASIL</span></code></p></td>
+<td><p>A comment at the runnable.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>If one of them is needed at runtime later (for example by the middleware), it can be
+added to the enums template.</p>
+</section>
+<section id="mapping-from-afs-to-the-function-api">
+<h2>Mapping from <code class="docutils literal notranslate"><span class="pre">.afs</span></code> to the Function API<a class="headerlink" href="#mapping-from-afs-to-the-function-api" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 28.0%" />
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">.afs</span></code></p></th>
+<th class="head"><p>C++</p></th>
+<th class="head"><p>C</p></th>
+<th class="head"><p>Rust</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">class</span> <span class="pre">SpeedHazardDetection</span></code></p></td>
+<td><p>prefix <code class="docutils literal notranslate"><span class="pre">SpeedHazardDetection_</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">trait</span> <span class="pre">SpeedHazardDetectionApi</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Data interface, <code class="docutils literal notranslate"><span class="pre">direction:</span> <span class="pre">input</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float</span> <span class="pre">Get_Vehicle_Speed()</span> <span class="pre">const</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float</span> <span class="pre">SpeedHazardDetection_Get_Vehicle_Speed(const</span> <span class="pre">..._Context*</span> <span class="pre">ctx)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">get_vehicle_speed(&amp;self)</span> <span class="pre">-&gt;</span> <span class="pre">f32</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Data interface, <code class="docutils literal notranslate"><span class="pre">direction:</span> <span class="pre">output</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">Set_Vehicle_Body_Lights_Hazard_Request(bool</span> <span class="pre">value)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">..._Set_...(..._Context*</span> <span class="pre">ctx,</span> <span class="pre">bool</span> <span class="pre">value)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">set_...(&amp;mut</span> <span class="pre">self,</span> <span class="pre">value:</span> <span class="pre">bool)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">runtimeCompanion.qualityCode</span></code></p></td>
+<td><p>The getter returns, and the setter takes, a struct with <code class="docutils literal notranslate"><span class="pre">value</span></code> and
+<code class="docutils literal notranslate"><span class="pre">quality</span></code> (<code class="docutils literal notranslate"><span class="pre">Vehicle_Speed_Data</span> <span class="pre">Get_Vehicle_Speed()</span> <span class="pre">const</span></code>), so value and
+quality are always read or written together, in one call</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">..._Get_..._Qualifier(ctx)</span></code> / <code class="docutils literal notranslate"><span class="pre">..._Set_..._Qualifier(ctx,</span> <span class="pre">value)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_..._qualifier</span></code> / <code class="docutils literal notranslate"><span class="pre">set_..._qualifier</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Parameter</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">constexpr</span> <span class="pre">float</span> <span class="pre">kVehicle_Chassis_SpeedHazardForward</span> <span class="pre">=</span> <span class="pre">10.0F;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">#define</span> <span class="pre">AUTOAPIFRAMEWORK_SPEEDHAZARDDETECTION_K...</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pub</span> <span class="pre">const</span> <span class="pre">K_VEHICLE_CHASSIS_SPEEDHAZARDFORWARD:</span> <span class="pre">f32</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Scheduling entry</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FunctionResult</span> <span class="pre">Init();</span></code> / <code class="docutils literal notranslate"><span class="pre">Step();</span></code> / <code class="docutils literal notranslate"><span class="pre">Terminate();</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FunctionResult</span> <span class="pre">SpeedHazardDetection_Step(..._Context*</span> <span class="pre">ctx)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">step(&amp;mut</span> <span class="pre">self)</span> <span class="pre">-&gt;</span> <span class="pre">FunctionResult</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cycleTimeMs</span></code> (cyclic)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">constexpr</span> <span class="pre">std::uint32_t</span> <span class="pre">kStepCycleTimeMs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">#define</span> <span class="pre">..._STEP_CYCLE_TIME_MS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pub</span> <span class="pre">const</span> <span class="pre">STEP_CYCLE_TIME_MS:</span> <span class="pre">u32</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">supervision.deadline.maxExecutionTimeMs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kStepMaxExecutionTimeMs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">..._STEP_MAX_EXECUTION_TIME_MS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">STEP_MAX_EXECUTION_TIME_MS</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Further details:</p>
+<ul class="simple">
+<li><p>Only the runnables present in the <code class="docutils literal notranslate"><span class="pre">.afs</span></code> file are declared. Init, Step and
+Terminate are optional.</p></li>
+<li><p>Every lifecycle method returns <code class="docutils literal notranslate"><span class="pre">FunctionResult</span></code> (<code class="docutils literal notranslate"><span class="pre">success</span></code>, <code class="docutils literal notranslate"><span class="pre">failure</span></code>,
+<code class="docutils literal notranslate"><span class="pre">notAvailable</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">unit</span></code>, <code class="docutils literal notranslate"><span class="pre">min</span></code>, <code class="docutils literal notranslate"><span class="pre">max</span></code> and <code class="docutils literal notranslate"><span class="pre">implementedASIL</span></code> appear as comments next to the
+declarations.</p></li>
+<li><p>VSS names are turned into identifiers by replacing <code class="docutils literal notranslate"><span class="pre">.</span></code> with <code class="docutils literal notranslate"><span class="pre">_</span></code>
+(<code class="docutils literal notranslate"><span class="pre">Vehicle.Speed</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">Vehicle_Speed</span></code>); Rust uses lower case.</p></li>
+</ul>
+<section id="data-type-mapping">
+<h3>Data type mapping<a class="headerlink" href="#data-type-mapping" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">dataType</span></code></p></th>
+<th class="head"><p>C++</p></th>
+<th class="head"><p>C</p></th>
+<th class="head"><p>Rust</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">float</span></code> / <code class="docutils literal notranslate"><span class="pre">double</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float</span></code> / <code class="docutils literal notranslate"><span class="pre">double</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float</span></code> / <code class="docutils literal notranslate"><span class="pre">double</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">f32</span></code> / <code class="docutils literal notranslate"><span class="pre">f64</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">int8</span></code> … <code class="docutils literal notranslate"><span class="pre">int64</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">std::int8_t</span></code> … <code class="docutils literal notranslate"><span class="pre">std::int64_t</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int8_t</span></code> … <code class="docutils literal notranslate"><span class="pre">int64_t</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">i8</span></code> … <code class="docutils literal notranslate"><span class="pre">i64</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">uint8</span></code> … <code class="docutils literal notranslate"><span class="pre">uint64</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">std::uint8_t</span></code> … <code class="docutils literal notranslate"><span class="pre">std::uint64_t</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uint8_t</span></code> … <code class="docutils literal notranslate"><span class="pre">uint64_t</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u8</span></code> … <code class="docutils literal notranslate"><span class="pre">u64</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">boolean</span></code> / <code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">const</span> <span class="pre">char*</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">const</span> <span class="pre">char*</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&amp;'static</span> <span class="pre">str</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="example-c">
+<h2>Example (C++)<a class="headerlink" href="#example-c" title="Link to this heading">#</a></h2>
+<p>Extract of <code class="docutils literal notranslate"><span class="pre">speed_hazard_detection_api.h</span></code> generated from
+<code class="docutils literal notranslate"><span class="pre">speed_hazard_detection.afs</span></code>:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;../../common/autoapiframework_enums.h&quot;</span>
+
+<span class="k">namespace</span><span class="w"> </span><span class="nn">autoapiframework</span><span class="w"> </span><span class="p">{</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SpeedHazardDetection</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="c1">// Signal data: value and quality in one struct, read or written in one call</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">Vehicle_Speed_Data</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">float</span><span class="w"> </span><span class="n">value</span><span class="p">{</span><span class="mf">0.0F</span><span class="p">};</span><span class="w">   </span><span class="c1">// km/h [0.0 .. 300.0]</span>
+<span class="w">        </span><span class="n">DataQuality</span><span class="w"> </span><span class="n">quality</span><span class="p">{</span><span class="n">DataQuality</span><span class="o">::</span><span class="n">uninitialized</span><span class="p">};</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="c1">// Parameters (tunable: false)</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">float</span><span class="w">         </span><span class="n">kVehicle_Chassis_SpeedHazardForward</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="mf">10.0F</span><span class="p">;</span><span class="w">   </span><span class="c1">// percent [0.0 .. 100.0]</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">kVehicle_Chassis_HazardRequestDurationMs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3000U</span><span class="p">;</span><span class="w">   </span><span class="c1">// ms [0 .. 600000]</span>
+
+<span class="w">    </span><span class="c1">// Scheduling</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">kStepCycleTimeMs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20U</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">FunctionResult</span><span class="w"> </span><span class="nf">Init</span><span class="p">();</span><span class="w">       </span><span class="c1">// runType: init,      ASIL B</span>
+<span class="w">    </span><span class="n">FunctionResult</span><span class="w"> </span><span class="nf">Step</span><span class="p">();</span><span class="w">       </span><span class="c1">// runType: cyclic,    ASIL B, cycle 20 ms</span>
+<span class="w">    </span><span class="n">FunctionResult</span><span class="w"> </span><span class="nf">Terminate</span><span class="p">();</span><span class="w">  </span><span class="c1">// runType: terminate, ASIL QM</span>
+
+<span class="w">    </span><span class="c1">// Inputs</span>
+<span class="w">    </span><span class="n">Vehicle_Speed_Data</span><span class="w"> </span><span class="nf">Get_Vehicle_Speed</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span><span class="w">    </span><span class="c1">// km/h [0.0 .. 300.0]</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="c1">// Outputs</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">Set_Vehicle_Body_Lights_Hazard_Request</span><span class="p">(</span><span class="n">Vehicle_Body_Lights_Hazard_Request_Data</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">};</span>
+
+<span class="p">}</span><span class="w"> </span><span class="c1">// namespace autoapiframework</span>
+</pre></div>
+</div>
+<p>In C, the API is a set of functions on an opaque <code class="docutils literal notranslate"><span class="pre">SpeedHazardDetection_Context</span></code>
+handle; in Rust, it is the trait <code class="docutils literal notranslate"><span class="pre">SpeedHazardDetectionApi</span></code>. The C context structure,
+the Rust struct implementing the trait and the method bodies belong to the
+implementation: <code class="docutils literal notranslate"><span class="pre">Init</span></code> / <code class="docutils literal notranslate"><span class="pre">Step</span></code> / <code class="docutils literal notranslate"><span class="pre">Terminate</span></code> to the Function Adapter, the getters
+and setters to the Middleware Abstraction Layer.</p>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Error interfaces (<code class="docutils literal notranslate"><span class="pre">errorInterfaces</span></code>, candidate interface type) are not yet read
+from the <code class="docutils literal notranslate"><span class="pre">.afs</span></code> file, so no code is generated for them. The templates already
+contain the parts for error interfaces.</p></li>
+<li><p>The cycle time constant has a fixed name (<code class="docutils literal notranslate"><span class="pre">kStepCycleTimeMs</span></code>). A function with
+more than one cyclic runnable would generate duplicate constants.</p></li>
+<li><p>Array signals (for example <code class="docutils literal notranslate"><span class="pre">float[]</span></code>) are not supported yet: the generated C++
+code does not compile for them.</p></li>
+<li><p>The value + quality struct is generated for C++ only. In C and Rust, value and
+quality are still read and written with two separate calls.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="code_generator_explanation_slides.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Code Generation Explained Slides</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../certification/activities.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Necessary Activities</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#status-of-the-code-generators">Status of the code generators</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#usage">Usage</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#processing-steps">Processing steps</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generated-folder-layout">Generated folder layout</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shared-enums">Shared enums</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mapping-from-afs-to-the-function-api">Mapping from <code class="docutils literal notranslate"><span class="pre">.afs</span></code> to the Function API</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#data-type-mapping">Data type mapping</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-c">Example (C++)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limitations">Limitations</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>This Page</h3>
+    <ul class="this-page-menu">
+      <li><a href="../../_sources/doc/function_designer/code_generator_1.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

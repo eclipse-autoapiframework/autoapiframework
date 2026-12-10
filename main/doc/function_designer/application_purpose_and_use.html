@@ -273,6 +273,48 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="code_generation_intro.html">
+    Code Generation: Introduction
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="tool_selection.html">
+    Tool Selection: Pydantic & Jinja2
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="python_tooling.html">
+    Python Tooling: Validation and Code Generation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="afs_validation.html">
+    AFS Validation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="code_generator_explanation_slides.html">
+    Code Generation Explained Slides
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="code_generator_1.html">
+    Code Generator 1: Function API
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../certification/activities.html">
     Necessary Activities
   </a>
@@ -488,6 +530,48 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="code_generation_intro.html">
+    Code Generation: Introduction
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="tool_selection.html">
+    Tool Selection: Pydantic & Jinja2
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="python_tooling.html">
+    Python Tooling: Validation and Code Generation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="afs_validation.html">
+    AFS Validation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code_generator_explanation_slides.html">
+    Code Generation Explained Slides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code_generator_1.html">
+    Code Generator 1: Function API
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../certification/activities.html">
     Necessary Activities
   </a>
@@ -693,10 +777,22 @@ meta model. You must restart the application for the change to take effect.</p><
 <p>The editor keeps the parsed YAML tree in memory. When the file is written, key
 order, block-style layout, folded descriptions, and quoting are preserved as
 far as supported by the YAML writer.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Unsaved changes are highlighted in light yellow: the table rows that are new or changed since
+the file was last read or saved, and the name, version and description fields. A value
+changed back to its saved value is no longer highlighted. Before <em>Create API</em>, the
+dialog for unsaved changes also shows how many entries were changed, added or removed.</p>
+</div>
 </section>
 <section id="limitations">
 <h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
-<p>The ‘Create API’ functionality is still under development.</p>
+<p>‘Create API’ runs Code Generator 1 and generates the Function API (interface contract)
+in C++, C or Rust; see <a class="reference internal" href="code_generator_1.html"><span class="doc">Code Generator 1: Function API</span></a>. For C++, it also creates the skeletons of
+the Function Adapter and the Middleware Abstraction Layer (step 1, with placeholders). The
+real content of these two parts is written by hand, or with middleware-specific Code
+Generators 2 and 3, which are not part of the Automotive API Framework; see
+<a class="reference internal" href="code_generator_explanation_slides.html"><span class="doc">Code Generation Explained Slides</span></a>.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>To create a valid  specification file, you must carefully review the meta model
@@ -751,6 +847,10 @@ executable to operate correctly. If you change this setting, restart the
 application for the change to take effect.</p>
 <p>If you select the root directory of a cloned VSS/VSpec repository, the Function
 Designer can automatically retrieve version information from it.</p>
+<p>The <strong>Generated code folder</strong> is where ‘Create API’ writes the generated code:
+<code class="docutils literal notranslate"><span class="pre">&lt;folder&gt;/&lt;language&gt;/&lt;function&gt;/api</span></code>, <code class="docutils literal notranslate"><span class="pre">adapter</span></code> and <code class="docutils literal notranslate"><span class="pre">middleware</span></code>, and the shared
+enums in <code class="docutils literal notranslate"><span class="pre">&lt;folder&gt;/&lt;language&gt;/common</span></code>. If it is empty, the <code class="docutils literal notranslate"><span class="pre">generated</span></code> folder of the
+<code class="docutils literal notranslate"><span class="pre">function_designer</span></code> project is used.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>The application checks the syntax before saving the specification. To skip
@@ -766,7 +866,10 @@ this check, disable it in the settings.</p>
 <p>In addition to the help documentation, the application can check whether the
 COVESA tools are installed correctly. This information can help with
 troubleshooting and verifying that all required dependencies are available.</p>
-<p>The <strong>Quick Tips</strong> section provides concise guidance on using the Function Designer effectively, highlighting common tasks and best practices.</p>
+<p>The <strong>Quick Tips</strong> section provides concise guidance on using the Function Designer
+effectively: disabling the syntax check before saving, using <code class="docutils literal notranslate"><span class="pre">null</span></code> for mandatory
+properties, not using the character <code class="docutils literal notranslate"><span class="pre">-</span></code> in the function name (use CamelCase), editing the supervision node of a scheduling item, and opening <code class="docutils literal notranslate"><span class="pre">.afs</span></code> files
+with drag and drop.</p>
 <figure class="align-default">
 <img alt="quick tips" src="../../_images/quick_tips.png" />
 </figure>

@@ -273,6 +273,48 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_designer/code_generation_intro.html">
+    Code Generation: Introduction
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_designer/tool_selection.html">
+    Tool Selection: Pydantic & Jinja2
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_designer/python_tooling.html">
+    Python Tooling: Validation and Code Generation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_designer/afs_validation.html">
+    AFS Validation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_designer/code_generator_explanation_slides.html">
+    Code Generation Explained Slides
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_designer/code_generator_1.html">
+    Code Generator 1: Function API
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../certification/activities.html">
     Necessary Activities
   </a>
@@ -488,6 +530,48 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_designer/code_generation_intro.html">
+    Code Generation: Introduction
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_designer/tool_selection.html">
+    Tool Selection: Pydantic & Jinja2
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_designer/python_tooling.html">
+    Python Tooling: Validation and Code Generation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_designer/afs_validation.html">
+    AFS Validation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_designer/code_generator_explanation_slides.html">
+    Code Generation Explained Slides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_designer/code_generator_1.html">
+    Code Generator 1: Function API
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../certification/activities.html">
     Necessary Activities
   </a>
@@ -595,6 +679,13 @@
 <p>What we have so far:</p>
 <section id="meta-model">
 <h2>1. Meta Model<a class="headerlink" href="#meta-model" title="Link to this heading">#</a></h2>
+<p>Contains the common language of the framework:</p>
+<ul class="simple">
+<li><p>based on the COVESA VSS specification (<code class="docutils literal notranslate"><span class="pre">*.vspec</span></code> file)</p></li>
+<li><p>extended with attributes, parameters and safety aspects</p></li>
+<li><p>described in a meta model specification (<code class="docutils literal notranslate"><span class="pre">*.yaml</span></code> file)</p></li>
+</ul>
+<p>Conceptually: Meta model = “The rules every function specification must follow”</p>
 </section>
 <section id="function-specification">
 <h2>2. Function Specification<a class="headerlink" href="#function-specification" title="Link to this heading">#</a></h2>
@@ -619,8 +710,19 @@
 </div>
 </div></blockquote>
 </section>
-<section id="runtime-specification-not-yet-defined">
-<h2>3. Runtime Specification (not yet defined)<a class="headerlink" href="#runtime-specification-not-yet-defined" title="Link to this heading">#</a></h2>
+<section id="function-api-and-code-generators-in-progress">
+<h2>3. Function API and Code Generators (in progress)<a class="headerlink" href="#function-api-and-code-generators-in-progress" title="Link to this heading">#</a></h2>
+<p>Contains the interface code derived from the function specification:</p>
+<ul class="simple">
+<li><p>Function API (static API) for C, C++ and Rust</p></li>
+<li><p>code generators that create the API (and later the adapter and middleware code)</p></li>
+<li><p>some generators depend on the middleware and are not part of the <code class="docutils literal notranslate"><span class="pre">autoapiframework</span></code> repository</p></li>
+</ul>
+<p>Conceptually: Function API = “The agreed contract between function and platform”</p>
+<p>See <a class="reference internal" href="../function_designer/code_generator_explanation_slides.html"><span class="doc">Code Generation Explained Slides</span></a> for details.</p>
+</section>
+<section id="runtime-specification-not-started">
+<h2>4. Runtime Specification (not started)<a class="headerlink" href="#runtime-specification-not-started" title="Link to this heading">#</a></h2>
 <p>Contains the system composition:</p>
 <ul class="simple">
 <li><p>instantiated functions</p></li>
@@ -651,7 +753,7 @@
 </div></blockquote>
 </section>
 <section id="naming">
-<h2>4. Naming<a class="headerlink" href="#naming" title="Link to this heading">#</a></h2>
+<h2>5. Naming<a class="headerlink" href="#naming" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">*.afs</span></code>    Autoapiframework Function Specification files</p>
 <p><code class="docutils literal notranslate"><span class="pre">*.ars</span></code>    Autoapiframework Runtime Specification files</p>
 </section>
@@ -706,8 +808,9 @@
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#meta-model">1. Meta Model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#function-specification">2. Function Specification</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtime-specification-not-yet-defined">3. Runtime Specification (not yet defined)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#naming">4. Naming</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#function-api-and-code-generators-in-progress">3. Function API and Code Generators (in progress)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtime-specification-not-started">4. Runtime Specification (not started)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#naming">5. Naming</a></li>
 </ul>
   </nav></div>
 

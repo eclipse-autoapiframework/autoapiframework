@@ -1,0 +1,1023 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Tool Selection: Pydantic &amp; Jinja2 &#8212; Eclipse Automotive API Framework  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/score.css?v=6e51530f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/score_needs.css?v=e97392eb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/score_design.css?v=d9fd870c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/libs/html/datatables.min.css?v=4b4fd840" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=5e1b6797" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=803738c0" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=7ce7bdb0" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/jquery.js?v=5d32c60e"></script>
+    <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
+    <script src="../../_static/sphinx-needs/libs/html/datatables.min.js?v=8a4aee21"></script>
+    <script src="../../_static/sphinx-needs/libs/html/datatables_loader.js?v=a2cae175"></script>
+    <script src="../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'doc/function_designer/tool_selection';</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Python Tooling: Validation and Code Generation" href="python_tooling.html" />
+    <link rel="prev" title="Code Generation: Introduction" href="code_generation_intro.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Eclipse Automotive API Framework</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../standardization/standardization.html">
+    Standardized Application API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../requirements/requirements.html">
+    Requirements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model_purpose.html">
+    Purpose of the Meta Model
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model.html">
+    Meta Model
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model_function_adapter.html">
+    Function Adapter
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/function_specification_file.html">
+    Function Specification File
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/function_specification_examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/examples/speed_hazard_detection_example.html">
+    SpeedHazardDetection Example
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/examples/vehicle_speed_fusion_multirate_example.html">
+    VehicleSpeedFusion Multi-Rate Example
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/examples/wheel_speed_plausibility_check_example.html">
+    WheelSpeedPlausibilityCheck Error and Supervision Example
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../runtime_specification/runtime_specification_file.html">
+    Software Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../runtime_specification/summary.html">
+    Summary
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="dependencies_and_build.html">
+    Dependencies and Build
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="application_purpose_and_use.html">
+    Application Purpose and Use
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="function_designer_configuration.html">
+    Function Specification Authoring
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="executables.html">
+    Executables
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="yaml_comments.html">
+    YAML comments in AFS files
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="code_generation_intro.html">
+    Code Generation: Introduction
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="#">
+    Tool Selection: Pydantic & Jinja2
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="python_tooling.html">
+    Python Tooling: Validation and Code Generation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="afs_validation.html">
+    AFS Validation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="code_generator_explanation_slides.html">
+    Code Generation Explained Slides
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="code_generator_1.html">
+    Code Generator 1: Function API
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../certification/activities.html">
+    Necessary Activities
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../certification/iso26262_checklist.html">
+    ISO 26262 Work-Product Checklist
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../certification/v-model_diagram.html">
+    V-Model diagram
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../standardization/standardization.html">
+    Standardized Application API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../requirements/requirements.html">
+    Requirements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model_purpose.html">
+    Purpose of the Meta Model
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model.html">
+    Meta Model
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model_function_adapter.html">
+    Function Adapter
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/function_specification_file.html">
+    Function Specification File
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/function_specification_examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/examples/speed_hazard_detection_example.html">
+    SpeedHazardDetection Example
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/examples/vehicle_speed_fusion_multirate_example.html">
+    VehicleSpeedFusion Multi-Rate Example
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/examples/wheel_speed_plausibility_check_example.html">
+    WheelSpeedPlausibilityCheck Error and Supervision Example
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../runtime_specification/runtime_specification_file.html">
+    Software Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../runtime_specification/summary.html">
+    Summary
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="dependencies_and_build.html">
+    Dependencies and Build
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="application_purpose_and_use.html">
+    Application Purpose and Use
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="function_designer_configuration.html">
+    Function Specification Authoring
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="executables.html">
+    Executables
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="yaml_comments.html">
+    YAML comments in AFS files
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code_generation_intro.html">
+    Code Generation: Introduction
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    Tool Selection: Pydantic & Jinja2
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="python_tooling.html">
+    Python Tooling: Validation and Code Generation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="afs_validation.html">
+    AFS Validation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code_generator_explanation_slides.html">
+    Code Generation Explained Slides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code_generator_1.html">
+    Code Generator 1: Function API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../certification/activities.html">
+    Necessary Activities
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../certification/iso26262_checklist.html">
+    ISO 26262 Work-Product Checklist
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../certification/v-model_diagram.html">
+    V-Model diagram
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Tool Selection: Pydantic &amp; Jinja2</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="tool-selection-pydantic-jinja2">
+<h1>Tool Selection: Pydantic &amp; Jinja2<a class="headerlink" href="#tool-selection-pydantic-jinja2" title="Link to this heading">#</a></h1>
+<p>This page explains why the Python tooling (see <a class="reference internal" href="python_tooling.html"><span class="doc">Python Tooling: Validation and Code Generation</span></a>) uses
+<strong>Pydantic</strong> for validation and <strong>Jinja2</strong> for code generation, and which
+alternatives were evaluated.</p>
+<p>The tools run only at build time, on a development machine or in CI. Their output
+is C++, C or Rust source code; nothing from the Python tooling runs on the target
+ECU. In short: <em>Python generates, C++ and Rust execute.</em></p>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h2>
+<p>The alternatives were compared against the following requirements:</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id1">
+<caption><span class="caption-number">Table 17 </span><span class="caption-text">Requirements for the tooling</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 8.0%" />
+<col style="width: 22.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>ID</p></th>
+<th class="head"><p>Requirement</p></th>
+<th class="head"><p>Rationale</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>R1</p></td>
+<td><p>Deterministic</p></td>
+<td><p>The same <code class="docutils literal notranslate"><span class="pre">.afs</span></code> file always produces exactly the same output. Needed for
+reproducible builds and for reviewing generated code as a diff.</p></td>
+</tr>
+<tr class="row-odd"><td><p>R2</p></td>
+<td><p>Auditable</p></td>
+<td><p>The validation rules and the generation logic can be read and reviewed by
+any developer.</p></td>
+</tr>
+<tr class="row-even"><td><p>R3</p></td>
+<td><p>Ecosystem fit</p></td>
+<td><p>Fits the COVESA / Eclipse SDV tooling the framework is part of.</p></td>
+</tr>
+<tr class="row-odd"><td><p>R4</p></td>
+<td><p>Maintainable</p></td>
+<td><p>A meta model update is made in one place.</p></td>
+</tr>
+<tr class="row-even"><td><p>R5</p></td>
+<td><p>Offline</p></td>
+<td><p>No internet connection, API key or external service needed to validate or
+generate.</p></td>
+</tr>
+<tr class="row-odd"><td><p>R6</p></td>
+<td><p>Qualifiable</p></td>
+<td><p>Can be qualified under ISO 26262-8 if a certified pipeline requires it.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="validation-pydantic">
+<h2>Validation: Pydantic<a class="headerlink" href="#validation-pydantic" title="Link to this heading">#</a></h2>
+<p>Pydantic describes the meta model as Python classes with type annotations
+(<code class="docutils literal notranslate"><span class="pre">tools/afs_model.py</span></code>). Loading an <code class="docutils literal notranslate"><span class="pre">.afs</span></code> file through these classes checks
+mandatory keys, types and enum values automatically; conditional rules are small
+validator methods. Errors are reported with their location in the file.</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id2">
+<caption><span class="caption-number">Table 18 </span><span class="caption-text">Alternatives evaluated for validation</span><a class="headerlink" href="#id2" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 78.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Alternative</p></th>
+<th class="head"><p>Why not chosen</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Extend the C++ syntax check (<code class="docutils literal notranslate"><span class="pre">validate_function.cpp</span></code>)</p></td>
+<td><p>Every rule needs hand-written checks and error messages, and every meta model
+change needs C++ changes and a rebuild. The check cannot run in CI without
+building the application. It remains in use in the GUI (see below).</p></td>
+</tr>
+<tr class="row-odd"><td><p>JSON Schema + <code class="docutils literal notranslate"><span class="pre">jsonschema</span></code></p></td>
+<td><p>Language independent, but conditional rules (for example “<code class="docutils literal notranslate"><span class="pre">cycleTimeMs</span></code> is
+required when <code class="docutils literal notranslate"><span class="pre">runType</span></code> is <code class="docutils literal notranslate"><span class="pre">cyclic</span></code>”) are hard to express and to read.
+A separate schema file would have to be kept in sync with the meta model.</p></td>
+</tr>
+<tr class="row-even"><td><p>Marshmallow</p></td>
+<td><p>Mature, but more verbose than Pydantic v2 and without type annotations.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cerberus</p></td>
+<td><p>Simple dictionary schemas; less expressive for nested models, smaller
+community.</p></td>
+</tr>
+<tr class="row-even"><td><p>attrs + cattrs</p></td>
+<td><p>Usable, but less convenient for deeply nested models with validation
+rules.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CUE</p></td>
+<td><p>Powerful schema language, but its own language and toolchain, which adds a
+dependency without a benefit at this stage.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Result:</strong> the whole meta model 0.4.1 fits in about 300 lines of Python, and a
+meta model update changes only <code class="docutils literal notranslate"><span class="pre">afs_model.py</span></code>; the validator and Code Generator 1
+both use it. When the validator was first run on the example files, it found a
+<code class="docutils literal notranslate"><span class="pre">description</span></code> placed inside <code class="docutils literal notranslate"><span class="pre">metaModelRef</span></code> in
+<code class="docutils literal notranslate"><span class="pre">vehicle_speed_fusion_multirate.afs</span></code>, which the existing syntax check had not
+reported (fixed since).</p>
+</section>
+<section id="code-generation-jinja2">
+<h2>Code generation: Jinja2<a class="headerlink" href="#code-generation-jinja2" title="Link to this heading">#</a></h2>
+<p>A Jinja2 template is a text file with the structure of the generated code and
+placeholders filled from the validated specification.</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id3">
+<caption><span class="caption-number">Table 19 </span><span class="caption-text">Alternatives evaluated for code generation</span><a class="headerlink" href="#id3" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 78.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Alternative</p></th>
+<th class="head"><p>Why not chosen</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Mako</p></td>
+<td><p>Similar features to Jinja2, but not used in the COVESA ecosystem; no
+advantage for this use case.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cheetah3</p></td>
+<td><p>Older, little activity and adoption.</p></td>
+</tr>
+<tr class="row-even"><td><p>Mustache / Handlebars</p></td>
+<td><p>Logic-less templates: no expressions or filters, which C++, C and Rust
+generation needs (type mapping, identifiers, literal suffixes).</p></td>
+</tr>
+<tr class="row-odd"><td><p>Acceleo (Eclipse, Java)</p></td>
+<td><p>Established for model-to-text generation in AUTOSAR tooling, but needs a JVM
+and the Eclipse Modeling Framework: too heavy for this project. Worth
+reconsidering only for a certified pipeline (see below).</p></td>
+</tr>
+<tr class="row-even"><td><p>T4 templates (.NET)</p></td>
+<td><p>Bound to the .NET / Visual Studio ecosystem; not cross-platform.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Python string formatting (f-strings)</p></td>
+<td><p>No extra dependency, but layout and logic are mixed in the code and become
+hard to maintain for several languages and files.</p></td>
+</tr>
+<tr class="row-even"><td><p>C++ template engine (for example <code class="docutils literal notranslate"><span class="pre">inja</span></code>) in the Function Designer</p></td>
+<td><p>Every template change would need a rebuild of the application, and the
+generator could not be used without the GUI.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Ecosystem:</strong> Jinja2 is already used by COVESA <code class="docutils literal notranslate"><span class="pre">vss-tools</span></code>, which the Function
+Designer uses to import <code class="docutils literal notranslate"><span class="pre">.vspec</span></code> files, and by COVESA IFEX. Choosing it adds no new
+technology to the ecosystem.</p>
+<p>PyYAML, the third package, only loads the YAML content and was already used in the
+project.</p>
+</section>
+<section id="why-python-and-not-c">
+<h2>Why Python and not C++<a class="headerlink" href="#why-python-and-not-c" title="Link to this heading">#</a></h2>
+<p>C++ is not replaced: the Function Designer GUI, its YAML parser and its syntax check
+stay in C++, and the generated code is C++, C or Rust. Python is used only for the
+build-time steps, because:</p>
+<ul class="simple">
+<li><p>validation and generation can run without the GUI, from the command line and in CI;</p></li>
+<li><p>templates and rules change without recompiling the application;</p></li>
+<li><p>the same validated model is shared by the validator and the generator.</p></li>
+</ul>
+</section>
+<section id="why-not-ai">
+<h2>Why not AI<a class="headerlink" href="#why-not-ai" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 35.0%" />
+<col style="width: 35.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Property</p></th>
+<th class="head"><p>Jinja2 / Pydantic</p></th>
+<th class="head"><p>AI (LLM)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Same input, same output</p></td>
+<td><p>Yes</p></td>
+<td><p>No, output varies between runs and model versions</p></td>
+</tr>
+<tr class="row-odd"><td><p>Reviewable logic</p></td>
+<td><p>Templates and classes are plain text</p></td>
+<td><p>Not inspectable</p></td>
+</tr>
+<tr class="row-even"><td><p>Offline</p></td>
+<td><p>Yes</p></td>
+<td><p>Usually needs an external service</p></td>
+</tr>
+<tr class="row-odd"><td><p>Qualifiable (ISO 26262-8)</p></td>
+<td><p>The output can be verified by tests against expected files</p></td>
+<td><p>Not reproducible, so not qualifiable in the same way</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>AI remains useful as a development assistant: to draft <code class="docutils literal notranslate"><span class="pre">.afs</span></code> files, to write or
+change templates, or to analyse generated code. It is not part of the validation or
+generation step.</p>
+</section>
+<section id="when-to-revisit-the-decision">
+<h2>When to revisit the decision<a class="headerlink" href="#when-to-revisit-the-decision" title="Link to this heading">#</a></h2>
+<p>A different generator, for example a qualified C++ or Acceleo based one, would make
+sense if:</p>
+<ul class="simple">
+<li><p>the tools must run where Python is not available;</p></li>
+<li><p>ISO 26262 tool qualification (TCL 2/3) is required and the organisation has a
+qualified toolchain other than Python.</p></li>
+</ul>
+<p>Neither applies at the current stage of the project.</p>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>COVESA vss-tools: <a class="github reference external" href="https://github.com/COVESA/vss-tools">COVESA/vss-tools</a></p></li>
+<li><p>COVESA IFEX: <a class="github reference external" href="https://github.com/COVESA/ifex">COVESA/ifex</a></p></li>
+<li><p>Pydantic: <a class="reference external" href="https://docs.pydantic.dev">https://docs.pydantic.dev</a></p></li>
+<li><p>Jinja2: <a class="reference external" href="https://jinja.palletsprojects.com">https://jinja.palletsprojects.com</a></p></li>
+<li><p>ISO 26262-8, clause 11: confidence in the use of software tools</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="code_generation_intro.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Code Generation: Introduction</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="python_tooling.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Python Tooling: Validation and Code Generation</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#requirements">Requirements</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validation-pydantic">Validation: Pydantic</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#code-generation-jinja2">Code generation: Jinja2</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-python-and-not-c">Why Python and not C++</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-not-ai">Why not AI</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-to-revisit-the-decision">When to revisit the decision</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>This Page</h3>
+    <ul class="this-page-menu">
+      <li><a href="../../_sources/doc/function_designer/tool_selection.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

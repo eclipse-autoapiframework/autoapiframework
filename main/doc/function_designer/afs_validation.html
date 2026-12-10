@@ -1,0 +1,1052 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>AFS Validation &#8212; Eclipse Automotive API Framework  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/score.css?v=6e51530f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/score_needs.css?v=e97392eb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/score_design.css?v=d9fd870c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/libs/html/datatables.min.css?v=4b4fd840" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=5e1b6797" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=803738c0" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=7ce7bdb0" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/jquery.js?v=5d32c60e"></script>
+    <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
+    <script src="../../_static/sphinx-needs/libs/html/datatables.min.js?v=8a4aee21"></script>
+    <script src="../../_static/sphinx-needs/libs/html/datatables_loader.js?v=a2cae175"></script>
+    <script src="../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'doc/function_designer/afs_validation';</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Code Generation Explained Slides" href="code_generator_explanation_slides.html" />
+    <link rel="prev" title="Python Tooling: Validation and Code Generation" href="python_tooling.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Eclipse Automotive API Framework</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../standardization/standardization.html">
+    Standardized Application API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../requirements/requirements.html">
+    Requirements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model_purpose.html">
+    Purpose of the Meta Model
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model.html">
+    Meta Model
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model_function_adapter.html">
+    Function Adapter
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/function_specification_file.html">
+    Function Specification File
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/function_specification_examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/examples/speed_hazard_detection_example.html">
+    SpeedHazardDetection Example
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/examples/vehicle_speed_fusion_multirate_example.html">
+    VehicleSpeedFusion Multi-Rate Example
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../function_specification/examples/wheel_speed_plausibility_check_example.html">
+    WheelSpeedPlausibilityCheck Error and Supervision Example
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../runtime_specification/runtime_specification_file.html">
+    Software Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../runtime_specification/summary.html">
+    Summary
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="dependencies_and_build.html">
+    Dependencies and Build
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="application_purpose_and_use.html">
+    Application Purpose and Use
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="function_designer_configuration.html">
+    Function Specification Authoring
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="executables.html">
+    Executables
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="yaml_comments.html">
+    YAML comments in AFS files
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="code_generation_intro.html">
+    Code Generation: Introduction
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="tool_selection.html">
+    Tool Selection: Pydantic & Jinja2
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="python_tooling.html">
+    Python Tooling: Validation and Code Generation
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="#">
+    AFS Validation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="code_generator_explanation_slides.html">
+    Code Generation Explained Slides
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="code_generator_1.html">
+    Code Generator 1: Function API
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../certification/activities.html">
+    Necessary Activities
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../certification/iso26262_checklist.html">
+    ISO 26262 Work-Product Checklist
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../certification/v-model_diagram.html">
+    V-Model diagram
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../standardization/standardization.html">
+    Standardized Application API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../requirements/requirements.html">
+    Requirements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model_purpose.html">
+    Purpose of the Meta Model
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model.html">
+    Meta Model
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../meta_model/meta_model_function_adapter.html">
+    Function Adapter
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/function_specification_file.html">
+    Function Specification File
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/function_specification_examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/examples/speed_hazard_detection_example.html">
+    SpeedHazardDetection Example
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/examples/vehicle_speed_fusion_multirate_example.html">
+    VehicleSpeedFusion Multi-Rate Example
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../function_specification/examples/wheel_speed_plausibility_check_example.html">
+    WheelSpeedPlausibilityCheck Error and Supervision Example
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../runtime_specification/runtime_specification_file.html">
+    Software Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../runtime_specification/summary.html">
+    Summary
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="dependencies_and_build.html">
+    Dependencies and Build
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="application_purpose_and_use.html">
+    Application Purpose and Use
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="function_designer_configuration.html">
+    Function Specification Authoring
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="executables.html">
+    Executables
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="yaml_comments.html">
+    YAML comments in AFS files
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code_generation_intro.html">
+    Code Generation: Introduction
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="tool_selection.html">
+    Tool Selection: Pydantic & Jinja2
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="python_tooling.html">
+    Python Tooling: Validation and Code Generation
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    AFS Validation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code_generator_explanation_slides.html">
+    Code Generation Explained Slides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code_generator_1.html">
+    Code Generator 1: Function API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../certification/activities.html">
+    Necessary Activities
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../certification/iso26262_checklist.html">
+    ISO 26262 Work-Product Checklist
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../certification/v-model_diagram.html">
+    V-Model diagram
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">AFS Validation</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="afs-validation">
+<h1>AFS Validation<a class="headerlink" href="#afs-validation" title="Link to this heading">#</a></h1>
+<p>The validation answers one question: <strong>does this</strong> <code class="docutils literal notranslate"><span class="pre">.afs</span></code> <strong>file follow the meta
+model rules?</strong> It runs before any code is generated. If a file is invalid, Code
+Generator 1 writes nothing and reports the errors.</p>
+<p>Validation is implemented in <code class="docutils literal notranslate"><span class="pre">tools/validate_afs.py</span></code> with the Pydantic models in
+<code class="docutils literal notranslate"><span class="pre">tools/afs_model.py</span></code> (meta model 0.4.1). See <a class="reference internal" href="python_tooling.html"><span class="doc">Python Tooling: Validation and Code Generation</span></a> for the choice of
+libraries.</p>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">#</a></h2>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">AutoAPIFunctionDesigner_ValidateAFS</span> <span class="n">speed_hazard_detection</span><span class="p">.</span><span class="n">afs</span>
+<span class="n">AutoAPIFunctionDesigner_ValidateAFS</span> <span class="n">a</span><span class="p">.</span><span class="n">afs</span> <span class="n">b</span><span class="p">.</span><span class="n">afs</span> <span class="n">c</span><span class="p">.</span><span class="n">afs</span>
+
+<span class="c"># without the executable</span>
+<span class="n">python</span> <span class="n">validate_afs</span><span class="p">.</span><span class="n">py</span> <span class="p">..\</span><span class="n">examples</span><span class="p">\</span><span class="n">speed_hazard_detection</span><span class="p">.</span><span class="n">afs</span>
+</pre></div>
+</div>
+<p>A file that is not found at the given path is also looked up next to the executable,
+where the build copies the example files. Nothing is written.</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id1">
+<caption><span class="caption-number">Table 22 </span><span class="caption-text">Exit codes</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 15.0%" />
+<col style="width: 85.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Code</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+<td><p>All files are valid.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>At least one file is invalid.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
+<td><p>Usage error (wrong arguments, file not found).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="checks">
+<h2>Checks<a class="headerlink" href="#checks" title="Link to this heading">#</a></h2>
+<p>The checks run in the order below. Each step stops the validation of the file if it
+fails.</p>
+<section id="yaml-loading">
+<h3>1. YAML loading<a class="headerlink" href="#yaml-loading" title="Link to this heading">#</a></h3>
+<p>The file is loaded with PyYAML. A YAML syntax error is reported as <code class="docutils literal notranslate"><span class="pre">[YAML</span> <span class="pre">ERROR]</span></code>.</p>
+</section>
+<section id="structure-pydantic">
+<h3>2. Structure (Pydantic)<a class="headerlink" href="#structure-pydantic" title="Link to this heading">#</a></h3>
+<p>The content is validated against the models in <code class="docutils literal notranslate"><span class="pre">afs_model.py</span></code>:</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id2">
+<caption><span class="caption-number">Table 23 </span><span class="caption-text">Structural checks</span><a class="headerlink" href="#id2" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Check</p></th>
+<th class="head"><p>Example of what is reported</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Mandatory key present</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">unit</span></code> key missing in a Data interface</p></td>
+</tr>
+<tr class="row-odd"><td><p>Value type</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">minUpdatePeriodMs:</span> <span class="pre">fast</span></code> - a number is expected</p></td>
+</tr>
+<tr class="row-even"><td><p>Enum value</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ASIL:</span> <span class="pre">X</span></code> - must be <code class="docutils literal notranslate"><span class="pre">QM</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">B</span></code>, <code class="docutils literal notranslate"><span class="pre">C</span></code> or <code class="docutils literal notranslate"><span class="pre">D</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cycleTimeMs</span></code> for cyclic runnables</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">runType:</span> <span class="pre">cyclic</span></code> without <code class="docutils literal notranslate"><span class="pre">cycleTimeMs</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Supervision type</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">supervision.required:</span> <span class="pre">true</span></code> without <code class="docutils literal notranslate"><span class="pre">supervision.type</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The enum checks cover <code class="docutils literal notranslate"><span class="pre">ASIL</span></code>, <code class="docutils literal notranslate"><span class="pre">Direction</span></code>, <code class="docutils literal notranslate"><span class="pre">RunType</span></code>, <code class="docutils literal notranslate"><span class="pre">ErrorSeverity</span></code> and
+<code class="docutils literal notranslate"><span class="pre">SupervisionType</span></code> as defined in the meta model.</p>
+<p>Example output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[SCHEMA ERRORS] 1 structural error(s) found:
+
+[FAIL] functionSpecification -&gt; dataInterfaces -&gt; 0 -&gt; description
+    Field required
+</pre></div>
+</div>
+<section id="null-rule-for-mandatory-properties">
+<h4>Null rule for mandatory properties<a class="headerlink" href="#null-rule-for-mandatory-properties" title="Link to this heading">#</a></h4>
+<p>A mandatory property must always be <strong>present</strong> in the <code class="docutils literal notranslate"><span class="pre">.afs</span></code> file. If its value is
+not known yet, the key is written with an empty (null) value:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">unit</span><span class="p">:</span>
+</pre></div>
+</div>
+<p>Such a value is accepted and means “not yet defined”. The successful result lists
+these properties as a note.</p>
+<p>Only the properties that the code generator cannot work without need a real value:
+<code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">functionName</span></code>, <code class="docutils literal notranslate"><span class="pre">dataType</span></code>, <code class="docutils literal notranslate"><span class="pre">direction</span></code> and <code class="docutils literal notranslate"><span class="pre">runType</span></code>, plus the
+function <code class="docutils literal notranslate"><span class="pre">version</span></code> and <code class="docutils literal notranslate"><span class="pre">metaModelRef</span></code>. The C++ syntax check of the Function
+Designer applies the same rule.</p>
+</section>
+</section>
+<section id="semantic-rules">
+<h3>3. Semantic rules<a class="headerlink" href="#semantic-rules" title="Link to this heading">#</a></h3>
+<p>Rules that go beyond the structure of a single field:</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id3">
+<caption><span class="caption-number">Table 24 </span><span class="caption-text">Semantic rules (errors)</span><a class="headerlink" href="#id3" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 78.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Rule</p></th>
+<th class="head"><p>What it checks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MR-FunctionName</span></code></p></td>
+<td><p>The function name does not contain <code class="docutils literal notranslate"><span class="pre">-</span></code> (it becomes the class name in the
+generated code). Use CamelCase, e.g. <code class="docutils literal notranslate"><span class="pre">SpeedHazardDetection</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MR-FuSa</span></code></p></td>
+<td><p>If <code class="docutils literal notranslate"><span class="pre">FuSa:</span> <span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">ASIL</span></code> must be specified for the Data interface.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MR-NameUnique</span></code></p></td>
+<td><p>Data interface names are unique.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MR-ParamUnique</span></code></p></td>
+<td><p>Parameter names are unique.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MR-Schedule</span></code></p></td>
+<td><p>At least one scheduling entry exists.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Example output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[SEMANTIC ERRORS] 1 semantic rule violation(s):
+
+[FAIL] [MR-FuSa] dataInterface &#39;Vehicle.Speed&#39;: FuSa=True but ASIL is not specified.
+</pre></div>
+</div>
+</section>
+<section id="advisories">
+<h3>4. Advisories<a class="headerlink" href="#advisories" title="Link to this heading">#</a></h3>
+<p>Advisories are shown but never make a file invalid:</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id4">
+<caption><span class="caption-number">Table 25 </span><span class="caption-text">Advisories</span><a class="headerlink" href="#id4" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 78.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Rule</p></th>
+<th class="head"><p>What it reports</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MR-Init</span></code></p></td>
+<td><p>No <code class="docutils literal notranslate"><span class="pre">init</span></code> runnable in <code class="docutils literal notranslate"><span class="pre">scheduling</span></code>. Init is optional.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MR-Terminate</span></code></p></td>
+<td><p>No <code class="docutils literal notranslate"><span class="pre">terminate</span></code> runnable in <code class="docutils literal notranslate"><span class="pre">scheduling</span></code>. Terminate is optional.</p></td>
+</tr>
+<tr class="row-even"><td><p>Empty mandatory properties</p></td>
+<td><p>Mandatory properties with a null value (see the null rule above).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="result-of-a-valid-file">
+<h2>Result of a valid file<a class="headerlink" href="#result-of-a-valid-file" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>------------------------------------------------------------
+File: speed_hazard_detection.afs
+  [OK] Valid
+  Function   : SpeedHazardDetection  v1.0.0
+  Meta model : Eclipse-autoapiframework-Metamodel  v0.4.1
+  Inputs     : 2
+  Outputs    : 1
+  Parameters : 2
+  Runnables  : 3
+
+------------------------------------------------------------
+All 1 file(s) passed validation.
+</pre></div>
+</div>
+</section>
+<section id="relation-to-the-c-syntax-check">
+<h2>Relation to the C++ syntax check<a class="headerlink" href="#relation-to-the-c-syntax-check" title="Link to this heading">#</a></h2>
+<p>The Function Designer has <strong>two validation programs</strong> on purpose: the C++ syntax check
+and the Python validation. They are developed independently, in different languages and
+with different implementations, and their results are compared. If both accept a file,
+the confidence is higher than with one program alone; if they disagree, one of the two
+tools has an error. This independent verification step can reduce the tool
+qualification effort according to ISO 26262 Part 8 (see
+<a class="reference internal" href="../certification/activities.html"><span class="doc">Necessary Activities</span></a>).</p>
+<p>In the GUI, <em>Syntax check</em> runs the C++ check first and then the Python validation.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 37.0%" />
+<col style="width: 38.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">AutoAPIFunctionDesigner_SyntaxCheck</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">AutoAPIFunctionDesigner_ValidateAFS</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Implementation</p></td>
+<td><p>C++ (<code class="docutils literal notranslate"><span class="pre">validate_function.cpp</span></code>)</p></td>
+<td><p>Python, Pydantic (<code class="docutils literal notranslate"><span class="pre">validate_afs.py</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Meta model source</p></td>
+<td><p>Reads the meta model YAML at run time</p></td>
+<td><p>Python models in <code class="docutils literal notranslate"><span class="pre">afs_model.py</span></code> that mirror meta model 0.4.1</p></td>
+</tr>
+<tr class="row-even"><td><p>Semantic rules</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MR-*</span></code> rules listed above</p></td>
+</tr>
+<tr class="row-odd"><td><p>Used before code generation</p></td>
+<td><p>No</p></td>
+<td><p>Yes, always (unless <code class="docutils literal notranslate"><span class="pre">--skip-validation</span></code> is passed to Code Generator 1)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>The Pydantic models mirror meta model 0.4.1 by hand. When the meta model changes,
+<code class="docutils literal notranslate"><span class="pre">afs_model.py</span></code> must be updated as well.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">errorInterfaces</span></code> (candidate interface type) is not yet read by the validation;
+the model currently expects the key <code class="docutils literal notranslate"><span class="pre">errors</span></code>.</p></li>
+<li><p>Function-specific <code class="docutils literal notranslate"><span class="pre">enums</span></code> and <code class="docutils literal notranslate"><span class="pre">enumRef</span></code> references are not checked yet.</p></li>
+<li><p>Unknown keys are ignored, so a misspelled optional key is not reported.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="python_tooling.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Python Tooling: Validation and Code Generation</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="code_generator_explanation_slides.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Code Generation Explained Slides</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#usage">Usage</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checks">Checks</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#yaml-loading">1. YAML loading</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#structure-pydantic">2. Structure (Pydantic)</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#null-rule-for-mandatory-properties">Null rule for mandatory properties</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#semantic-rules">3. Semantic rules</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#advisories">4. Advisories</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#result-of-a-valid-file">Result of a valid file</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relation-to-the-c-syntax-check">Relation to the C++ syntax check</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limitations">Limitations</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>This Page</h3>
+    <ul class="this-page-menu">
+      <li><a href="../../_sources/doc/function_designer/afs_validation.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
