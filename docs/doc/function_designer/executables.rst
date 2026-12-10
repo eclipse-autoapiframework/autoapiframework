@@ -28,6 +28,8 @@ Executables
      - The wxWidgets GUI for creating, editing, validating and saving .afs function specifications against the meta model.
    * - ``AutoAPIFunctionDesigner_SyntaxCheck.exe``
      - A command-line tool that validates an .afs file against the Autoapiframework meta model without requiring the GUI. 
+       It is the first of the two independently developed validation programs (C++); the second one is
+       ``AutoAPIFunctionDesigner_ValidateAFS.exe``. Their results are compared, see :doc:`afs_validation`.
   
        For comprehensive validation, it should be used together with AfsFileParser.exe. 
        The syntax check verifies model conformance, while the parser confirms that the expected elements 
@@ -44,6 +46,14 @@ Executables
        
        Consequently, the reported counts should be considered informational only and 
        not as proof that the input file is syntactically correct or specification-compliant.  
+   * - ``AutoAPIFunctionDesigner_ValidateAFS.exe``
+     - A command-line tool that fully validates one or more .afs files against the meta model
+       (structure, types, enum values and semantic rules). Built from the Python tooling; no Python
+       installation is needed to run it. It is the second of the two independently developed
+       validation programs (Python) and runs before every code generation. See :doc:`afs_validation`.
+   * - ``AutoAPIFunctionDesigner_CodeGen_1.exe``
+     - Code Generator 1: validates an .afs file and generates the Function API (interface contract)
+       in C++, C or Rust. See :doc:`code_generator_1`.
    * - ``function_designer_tests.exe``
      - The test program built from yaml_tests.cpp and the other sources listed in CMakeLists.txt, mainly covering the YAML parser and writer.
    * - ``yaml_comment_tests.exe``

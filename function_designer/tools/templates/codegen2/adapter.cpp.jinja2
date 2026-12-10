@@ -1,0 +1,95 @@
+// Generated from {{ source_file }} (metamodel {{ spec.metaModelRef.name }} {{ spec.metaModelRef.version }})
+// SPDX-License-Identifier: Apache-2.0
+
+#include "{{ filename | replace('.cpp', '.h') }}"
+
+namespace autoapiframework {
+
+// ---------------------------------------------------------------------------
+// Scheduling
+// ---------------------------------------------------------------------------
+{% for s in spec.scheduling %}
+FunctionResult {{ spec.name }}::{{ s.functionName | runnable_method }}()
+{
+{% if s.runType.value == "init" %}
+{% for d in outputs %}
+    Set_{{ d.name | cpp_identifier }}({{ d.dataType | cpp_default_value }});
+{% if d.runtimeCompanion and d.runtimeCompanion.qualityCode %}
+    Set_{{ d.name | cpp_identifier }}_Qualifier(DataQuality::uninitialized);
+{% endif %}
+{% endfor %}
+{% for e in errors %}
+    Set_{{ e.name | cpp_identifier }}({{ e.dataType | cpp_default_value }});
+{% endfor %}
+    return FunctionResult::success;
+{% elif s.runType.value == "cyclic" %}
+    // TODO: implement {{ spec.name }} logic
+    return FunctionResult::success;
+{% elif s.runType.value == "terminate" %}
+{% for d in outputs %}
+    Set_{{ d.name | cpp_identifier }}({{ d.dataType | cpp_default_value }});
+{% if d.runtimeCompanion and d.runtimeCompanion.qualityCode %}
+    Set_{{ d.name | cpp_identifier }}_Qualifier(DataQuality::invalid);
+{% endif %}
+{% endfor %}
+{% for e in errors %}
+    Set_{{ e.name | cpp_identifier }}({{ e.dataType | cpp_default_value }});
+{% endfor %}
+    return FunctionResult::success;
+{% else %}
+    return FunctionResult::success;
+{% endif %}
+}
+
+{% endfor %}
+{% if inputs %}
+// ---------------------------------------------------------------------------
+// Inputs
+// ---------------------------------------------------------------------------
+{% for d in inputs %}
+{{ d.dataType | cpp_type }} {{ spec.name }}::Get_{{ d.name | cpp_identifier }}() const
+{
+    return m_{{ d.name | cpp_identifier }};
+}
+
+{% if d.runtimeCompanion and d.runtimeCompanion.qualityCode %}
+DataQuality {{ spec.name }}::Get_{{ d.name | cpp_identifier }}_Qualifier() const
+{
+    return m_{{ d.name | cpp_identifier }}_Qualifier;
+}
+
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if outputs %}
+// ---------------------------------------------------------------------------
+// Outputs
+// ---------------------------------------------------------------------------
+{% for d in outputs %}
+void {{ spec.name }}::Set_{{ d.name | cpp_identifier }}({{ d.dataType | cpp_type }} value)
+{
+    m_{{ d.name | cpp_identifier }} = value;
+}
+
+{% if d.runtimeCompanion and d.runtimeCompanion.qualityCode %}
+void {{ spec.name }}::Set_{{ d.name | cpp_identifier }}_Qualifier(DataQuality value)
+{
+    m_{{ d.name | cpp_identifier }}_Qualifier = value;
+}
+
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if errors %}
+// ---------------------------------------------------------------------------
+// Error outputs
+// ---------------------------------------------------------------------------
+{% for e in errors %}
+void {{ spec.name }}::Set_{{ e.name | cpp_identifier }}({{ e.dataType | cpp_type }} value)
+{
+    m_{{ e.name | cpp_identifier }} = value;
+}
+
+{% endfor %}
+{% endif %}
+} // namespace autoapiframework

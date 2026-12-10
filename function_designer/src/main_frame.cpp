@@ -50,6 +50,8 @@ namespace afd
         constexpr const char* kVspecDirectoryConfigKey = "/Paths/VSpecDirectory";
         constexpr const char* kRecentFilesConfigKey = "/Paths/RecentFiles";
         constexpr const char* kCreateApiLanguageConfigKey = "/CreateAPI/Language";
+        constexpr const char* kCreateApiOutputDirConfigKey = "/CreateAPI/OutputDirectory";
+        constexpr const char* kCreateApiEnumsDirConfigKey = "/CreateAPI/EnumsDirectory";
         constexpr const char* kDisableSyntaxCheckBeforeSavingConfigKey = "/Settings/DisableSyntaxCheckBeforeSaving";
         constexpr const char* kLogoFileName = "autoapiframework_logo.png";
         constexpr const char* kLogoFileNameLarge = "autoapiframework_logo_large.png";		
@@ -100,7 +102,78 @@ namespace afd
             return value;
         }
 
-        wxString CellValue(const YamlNodePtr& entry, const std::string& key) 
+        /// Background of rows and fields that differ from the saved file (light yellow:
+        /// a change, not an error).
+        wxColour ChangedColour() { return wxColour(255, 243, 190); }
+
+        /// The collections that are compared with the saved file.
+        const std::vector<std::string>& ComparedCollections()
+        {
+            static const std::vector<std::string> keys = {
+                FunctionSpecification::kDataInterfacesKey, FunctionSpecification::kParametersKey,
+                FunctionSpecification::kSchedulingKey, FunctionSpecification::kErrorsKey};
+            return keys;
+        }
+
+        /// Text signature of a YAML node: keys and values only, without comments and layout.
+        std::string NodeSignature(const YamlNodePtr& node)
+        {
+            if (!node)
+            {
+                return "~";
+            }
+            if (node->IsScalar())
+            {
+                return "s" + std::to_string(node->GetScalar().size()) + ":" + node->GetScalar();
+            }
+            std::string result;
+            if (node->IsMap())
+            {
+                result = "{";
+                for (const auto& entry : node->GetMap())
+                {
+                    result += std::to_string(entry.first.size()) + ":" + entry.first + "=" +
+                              NodeSignature(entry.second) + ";";
+                }
+                return result + "}";
+            }
+            result = "[";
+            for (const YamlNodePtr& item : node->GetSequence())
+            {
+                result += NodeSignature(item) + ";";
+            }
+            return result + "]";
+        }
+
+        /// For every entry: true if it is new or changed compared with the saved entries.
+        /// Entries are matched by content, so moving or removing an entry does not mark the
+        /// others. @p removed receives the number of saved entries that no longer exist
+        /// (an edited entry counts as changed, not as removed + new).
+        std::vector<bool> ChangedEntries(const std::vector<YamlNodePtr>& entries,
+                                         std::vector<std::string> saved, std::size_t& removed)
+        {
+            std::vector<bool> changed;
+            changed.reserve(entries.size());
+            std::size_t changedCount = 0;
+            for (const YamlNodePtr& entry : entries)
+            {
+                const auto match = std::find(saved.begin(), saved.end(), NodeSignature(entry));
+                if (match != saved.end())
+                {
+                    saved.erase(match);
+                    changed.push_back(false);
+                }
+                else
+                {
+                    changed.push_back(true);
+                    ++changedCount;
+                }
+            }
+            removed = saved.size() > changedCount ? saved.size() - changedCount : 0;
+            return changed;
+        }
+
+        wxString CellValue(const YamlNodePtr& entry, const std::string& key)
         {
             if (!entry || !entry->IsMap()) 
             {
@@ -593,6 +666,7 @@ namespace afd
             return;
         }
         m_contentChanged = false;
+        RememberSavedState();
         UpdateSaveButtonState();
         AddRecentFile(path);
         SetStatusText("Written: " + path, 0);
@@ -647,6 +721,7 @@ namespace afd
             return;
         }
         m_contentChanged = false;
+        RememberSavedState();
         UpdateSaveButtonState();
         AddRecentFile(dialog.GetPath());
         SetStatusText("Written: " + dialog.GetPath(), 0);
@@ -691,9 +766,11 @@ namespace afd
         wxConfigBase* config = wxConfigBase::Get();
         wxString metaModelFile = kMetaModelFileName;
         wxString vspecDirectory;
+        wxString apiOutputDirectory;
         bool disableSyntaxCheckBeforeSaving = false;
         config->Read(kMetaModelFileConfigKey, &metaModelFile);
         config->Read(kVspecDirectoryConfigKey, &vspecDirectory);
+        config->Read(kCreateApiOutputDirConfigKey, &apiOutputDirectory);
         config->Read(kDisableSyntaxCheckBeforeSavingConfigKey, &disableSyntaxCheckBeforeSaving, false);
 
         MetaModel metaModel;
@@ -712,6 +789,7 @@ namespace afd
 
         wxTextCtrl* metaModelControl = new wxTextCtrl(&dialog, wxID_ANY, metaModelFile);
         wxTextCtrl* vspecControl = new wxTextCtrl(&dialog, wxID_ANY, vspecDirectory);
+        wxTextCtrl* apiOutputControl = new wxTextCtrl(&dialog, wxID_ANY, apiOutputDirectory);
         wxCheckBox* disableSyntaxCheckControl = new wxCheckBox(
             &dialog, wxID_ANY, "Syntax check disabled before saving the file.");
         disableSyntaxCheckControl->SetValue(disableSyntaxCheckBeforeSaving);
@@ -755,7 +833,10 @@ namespace afd
                 if (!selectedPath.empty())
                 {
                     control->SetValue(selectedPath);
-                    versionLabel->SetLabel(getVersion(selectedPath));
+                    if (versionLabel)
+                    {
+                        versionLabel->SetLabel(getVersion(selectedPath));
+                    }
                     dialog.Fit();
                 }
             });
@@ -784,6 +865,10 @@ namespace afd
                      const wxString version = ToWx(GetGitTagAndVersion("VSS version: ", path));
                      return version.IsEmpty() ? wxString("Version: unknown") : version;
                  });
+        // One folder for all generated code: <folder>/<language>/<function>/api|adapter|middleware
+        // and the shared enums in <folder>/<language>/common.
+        addField("Generated code folder", apiOutputControl, false, nullptr,
+                 [](const wxString&) { return wxString(); });
 
         dialogSizer->Add(fields, 1, wxEXPAND | wxALL, 12);
         dialogSizer->Add(disableSyntaxCheckControl, 0, wxLEFT | wxRIGHT | wxBOTTOM, 12);
@@ -798,10 +883,15 @@ namespace afd
 
         config->Write(kMetaModelFileConfigKey, metaModelControl->GetValue());
         config->Write(kVspecDirectoryConfigKey, vspecControl->GetValue());
+        config->Write(kCreateApiOutputDirConfigKey, apiOutputControl->GetValue());
+        if (config->HasEntry(kCreateApiEnumsDirConfigKey))
+        {
+            config->DeleteEntry(kCreateApiEnumsDirConfigKey);  // old "Shared enums folder" setting
+        }
         config->Write(kDisableSyntaxCheckBeforeSavingConfigKey, disableSyntaxCheckControl->GetValue());
         config->Flush();
         SetStatusText("Global settings updated", 0);
-        if (metaModelFile.CompareTo(metaModelControl->GetValue()) != 0)
+        if (metaModelFile != metaModelControl->GetValue())
         {
             m_metaButton->Enable(true); 
         }
@@ -1504,7 +1594,11 @@ namespace afd
                     {
                         for (const auto& field : companion.second->GetMap())
                         {
-                            addField(ToWx(companion.first + "." + field.first), field.second, false);
+                            // qualityCode.datatype and qualityCode.enumRef are fixed by the meta model
+                            const bool isQualityCodeField = companion.first == kQualityCodeKey;
+                            const bool isDisabledField = isQualityCodeField &&
+                                (field.first == kDatatypeKey || field.first == kEnumRefKey);
+                            addField(ToWx(companion.first + "." + field.first), field.second, isDisabledField);
                         }
                     }
                 }
@@ -1619,8 +1713,63 @@ namespace afd
     }
 
     void MainFrame::OnValidation(wxCommandEvent&)
-    {                        
-        SyntaxCheckIsOK(false); 
+    {
+        if (!m_specification.IsLoaded())
+        {
+            return;
+        }
+
+        // Two independent checks of the same content:
+        //  - C++ syntax check (validate_function.cpp, rules from the meta model file)
+        //  - Python validation (validate_afs.py), the counterpart of the syntax check
+        const std::string content = m_specification.ToText();
+        ValidateFunction validateFunction;
+
+        std::string cppError;
+        const bool cppOk = validateFunction.SyntaxCheckIsOK(m_metaModel, content, cppError);
+
+        if (!cppOk)
+        {
+            wxMessageBox("Syntax check FAILED:\n\n" + ToWx(cppError),
+                         kApplicationName, wxOK | wxICON_ERROR, this);
+            return;
+        }
+
+        ValidateFunction::PythonRunner runner;
+        if (IsPythonToolingAvailable())
+        {
+            runner = [](const std::string& afsPath, std::vector<std::string>& output)
+            {
+                wxArrayString out, err;
+                const long rc = RunPythonScript("validate_afs.py",
+                                                wxString::Format("\"%s\"", ToWx(afsPath)), out, err);
+                for (const auto& line : out)
+                {
+                    output.push_back(ToStd(line));
+                }
+                for (const auto& line : err)
+                {
+                    output.push_back(ToStd(line));
+                }
+                return static_cast<int>(rc);
+            };
+        }
+        std::string pythonError;
+        const bool validationOk = validateFunction.PythonCheckIsOK(content, runner, pythonError);
+
+        if (!validationOk)
+        {
+            wxString message = "Validation FAILED:\n\n" + ToWx(pythonError);
+            if (!runner)
+            {
+                message += "\n\n" + GetPythonUnavailableMessage();
+            }
+            wxMessageBox(message, kApplicationName, wxOK | wxICON_ERROR, this);
+            return;
+        }
+
+        wxMessageBox("All checks passed (syntax check and validation).",
+                     kApplicationName, wxOK | wxICON_INFORMATION, this);
     }
 
     bool MainFrame::SyntaxCheckIsOK(bool doNotShowOnSuccess, const std::string& contextMessage)
@@ -1677,30 +1826,129 @@ namespace afd
         dialog.ShowModal();
     }
 
-    void MainFrame::OnCreateAPI(wxCommandEvent&)
+    void MainFrame::OnCreateAPI(wxCommandEvent& event)
     {
-        const wxArrayString languages = {"C", "C++", "Rust"};
-        wxSingleChoiceDialog dialog(this, "Select target language", "Create API", languages);
+        if (!m_specification.IsLoaded())
+        {
+            return;
+        }
+
+        if (!IsPythonToolingAvailable())
+        {
+            wxMessageBox(GetPythonUnavailableMessage(),
+                         kApplicationName, wxOK | wxICON_WARNING, this);
+            return;
+        }
+
+        const wxString afsPath = ToWx(m_specification.GetSourcePath());
+        if (afsPath.IsEmpty())
+        {
+            wxMessageBox("Save the .afs file before generating an adapter.\n\n"
+                         "The generator needs a saved file on disk.",
+                         kApplicationName, wxOK | wxICON_WARNING, this);
+            return;
+        }
+
+        // The generator reads the .afs file from disk: unsaved changes would be missing
+        if (m_contentChanged)
+        {
+            const wxString changes = DescribeUnsavedChanges();
+            wxMessageDialog unsavedDialog(this,
+                "The function specification has unsaved changes.\n\n" +
+                (changes.IsEmpty() ? wxString() : changes + "\n") +
+                "The Function API and the related source files are generated from the last "
+                "saved version and would be inconsistent with the current specification.\n\n"
+                "Save the specification and create the API?",
+                "Unsaved changes detected", wxOK | wxCANCEL | wxCANCEL_DEFAULT | wxICON_WARNING);
+            unsavedDialog.SetOKCancelLabels("Save and Create API", "Cancel");
+            if (unsavedDialog.ShowModal() != wxID_OK)
+            {
+                return;
+            }
+            OnSaveSpecification(event);
+            if (m_contentChanged)
+            {
+                return;   // not saved (syntax check failed, write error or Save as cancelled)
+            }
+        }
+
+        // --- Language selection (pre-selects the language used last time) ---
+        const wxArrayString languages = {"C++", "C", "Rust"};
+        wxSingleChoiceDialog langDialog(this, "Select target language for adapter generation:",
+                                        "Create API", languages);
 
         wxString lastLanguage;
         wxConfigBase::Get()->Read(kCreateApiLanguageConfigKey, &lastLanguage);
         const int lastIndex = languages.Index(lastLanguage);
         if (lastIndex != wxNOT_FOUND)
         {
-            dialog.SetSelection(lastIndex);
+            langDialog.SetSelection(lastIndex);
         }
 
-        if (dialog.ShowModal() != wxID_OK)
+        if (langDialog.ShowModal() != wxID_OK)
         {
             return;
         }
 
-        wxConfigBase::Get()->Write(kCreateApiLanguageConfigKey, dialog.GetStringSelection());
+        const wxString selectedLanguage = langDialog.GetStringSelection();
+        wxConfigBase::Get()->Write(kCreateApiLanguageConfigKey, selectedLanguage);
         wxConfigBase::Get()->Flush();
 
-        wxMessageBox("Create API for " + dialog.GetStringSelection() + ":\n\nNOT IMPLEMENTED",
-                     kApplicationName,
-                     wxOK | wxICON_INFORMATION, this);
+        // Map display name to --language argument value
+        wxString languageArg;
+        if (selectedLanguage == "C")         languageArg = "c";
+        else if (selectedLanguage == "Rust") languageArg = "rust";
+        else                                 languageArg = "cpp";
+
+        // --- Output directory (configured in Settings) ---
+        // Not configured: the generator decides, its default is the "generated" folder of the
+        // function_designer project. It creates <output>/<language>/<function>/api/<function>_api.h
+        // and <output>/<language>/common/autoapiframework_enums.h below it.
+        wxString outputDir;
+        wxConfigBase::Get()->Read(kCreateApiOutputDirConfigKey, &outputDir);
+        wxString outputArg;
+        if (!outputDir.IsEmpty() && wxFileName::DirExists(outputDir))
+        {
+            outputArg = wxString::Format(" --output-dir \"%s\"", outputDir);
+        }
+
+        // --- Shared enums ---
+        // Always <output>/<language>/common (no --enums-dir): every language has its own enums
+        // file, and the C and C++ files have the same name, so they must not share one folder.
+        // The enums file is created if it is missing and left untouched when it already exists
+        // for the current meta model version.
+
+        // --- Generated parts ---
+        // C++: Function API (Code Generator 1) plus the Function Adapter and Middleware
+        // Abstraction skeletons (step 1, placeholders). C and Rust: API only.
+        const wxString partsArg = (languageArg == "cpp") ? " --parts api,adapter,middleware" : "";
+
+        wxArrayString output, errors;
+        const long rc = RunPythonScript(
+            "generate_adapter.py",
+            wxString::Format("\"%s\" --language %s%s%s",
+                             afsPath, languageArg, outputArg, partsArg),
+            output, errors);
+
+        wxString result;
+        for (const auto& line : output) { result += line + "\n"; }
+        for (const auto& line : errors) { result += line + "\n"; }
+
+        if (rc == 0)
+        {
+            wxMessageBox(wxString(languageArg == "cpp"
+                                      ? "Function API, Function Adapter skeleton and Middleware Abstraction skeleton"
+                                      : "Function API") +
+                         " generated successfully (" + selectedLanguage + ").\n\n" + result +
+                         "\n(The generated code folder can be changed in Settings. "
+                         "Default: the \"generated\" folder of the function_designer project.)",
+                         kApplicationName, wxOK | wxICON_INFORMATION, this);
+        }
+        else
+        {
+            wxMessageBox("Function API generation FAILED.\n\n" + result,
+                         kApplicationName, wxOK | wxICON_ERROR, this);
+        }
     }
 
     void MainFrame::OnAbout(wxCommandEvent&) 
@@ -1739,10 +1987,10 @@ namespace afd
     {
         std::string title = "Quick Tips:\n";
         wxMessageBox( title + "\nThe automatic syntax check performed before saving a file to disk can be disabled.\n" +
-                     "\nAdd 'null' to mandatory properties so that they are accepted by the syntax check.\n"         
+                     "\nAdd 'null' to mandatory properties so that they are accepted by the syntax check.\n"
+                     "\nThe function name must not contain the character '-'. Use CamelCase instead, e.g. SpeedHazardDetection.\n"
                      "\nThe supervision node on the Scheduling collection is editable in the 'Edit scheduling item' dialog.\n" +
-                     "\nExisting *.afs files can be opened by dragging and dropping them onto the application window.\n" +
-                     "\nAPI creation is not implemented yet.",
+                     "\nExisting *.afs files can be opened by dragging and dropping them onto the application window.\n",
                      kApplicationName,
                      wxOK | wxICON_INFORMATION, this);
     } 
@@ -1784,6 +2032,7 @@ namespace afd
         }
         m_contentChanged = false;
         m_specification = std::move(specification);
+        RememberSavedState();
         AddRecentFile(path);
         m_newButton->Enable(false);
         GetMenuBar()->Enable(ID_NewSpecification, false);
@@ -1910,12 +2159,113 @@ namespace afd
             "Error collection (%d)",
             static_cast<int>(m_specification.GetCollection(FunctionSpecification::kErrorsKey).size())));
         UpdateCollectionButtonStates();
+        UpdateChangeHighlights();
     }
 
     void MainFrame::UpdateSaveButtonState()
     {
         GetMenuBar()->Enable(ID_SaveSpecification, m_contentChanged);
         m_saveButton->Enable(m_contentChanged);
+        UpdateChangeHighlights();
+    }
+
+    void MainFrame::RememberSavedState()
+    {
+        m_savedEntries.clear();
+        for (const std::string& key : ComparedCollections())
+        {
+            std::vector<std::string>& signatures = m_savedEntries[key];
+            for (const YamlNodePtr& entry : m_specification.GetCollection(key))
+            {
+                signatures.push_back(NodeSignature(entry));
+            }
+        }
+        m_savedName = m_specification.GetName();
+        m_savedVersion = m_specification.GetVersion();
+        m_savedDescription = m_specification.GetDescription();
+        UpdateChangeHighlights();
+    }
+
+    void MainFrame::UpdateChangeHighlights()
+    {
+        const std::pair<wxListCtrl*, const char*> lists[] = {
+            {m_signalList, FunctionSpecification::kDataInterfacesKey},
+            {m_parameterList, FunctionSpecification::kParametersKey},
+            {m_schedulingList, FunctionSpecification::kSchedulingKey},
+            {m_errorList, FunctionSpecification::kErrorsKey}};
+
+        for (const auto& list : lists)
+        {
+            if (!list.first)
+            {
+                continue;
+            }
+            const auto saved = m_savedEntries.find(list.second);
+            std::size_t removed = 0;
+            const std::vector<bool> changed = ChangedEntries(
+                m_specification.GetCollection(list.second),
+                saved != m_savedEntries.end() ? saved->second : std::vector<std::string>(), removed);
+
+            const long rows = std::min(static_cast<long>(list.first->GetItemCount()),
+                                       static_cast<long>(changed.size()));
+            for (long row = 0; row < rows; ++row)
+            {
+                list.first->SetItemBackgroundColour(
+                    row, changed[static_cast<std::size_t>(row)] ? ChangedColour()
+                                                                : list.first->GetBackgroundColour());
+            }
+        }
+
+        const auto highlightField = [this](wxTextCtrl* control, const std::string& saved,
+                                           const std::string& current)
+        {
+            if (!control)
+            {
+                return;
+            }
+            const bool changed = m_specification.IsLoaded() && saved != current;
+            control->SetBackgroundColour(changed ? ChangedColour()
+                                                 : wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOW));
+            control->Refresh();
+        };
+        highlightField(m_nameText, m_savedName, m_specification.GetName());
+        highlightField(m_versionText, m_savedVersion, m_specification.GetVersion());
+        highlightField(m_descriptionText, m_savedDescription, m_specification.GetDescription());
+    }
+
+    wxString MainFrame::DescribeUnsavedChanges() const
+    {
+        std::size_t changedEntries = 0;
+        std::size_t removedEntries = 0;
+        for (const std::string& key : ComparedCollections())
+        {
+            const auto saved = m_savedEntries.find(key);
+            std::size_t removed = 0;
+            const std::vector<bool> changed = ChangedEntries(
+                m_specification.GetCollection(key),
+                saved != m_savedEntries.end() ? saved->second : std::vector<std::string>(), removed);
+            changedEntries += static_cast<std::size_t>(std::count(changed.begin(), changed.end(), true));
+            removedEntries += removed;
+        }
+        const bool headerChanged = m_savedName != m_specification.GetName() ||
+                                   m_savedVersion != m_specification.GetVersion() ||
+                                   m_savedDescription != m_specification.GetDescription();
+
+        wxString text;
+        if (changedEntries > 0)
+        {
+            text += wxString::Format("Changed or new entries: %lu (highlighted in the tables)\n",
+                                     static_cast<unsigned long>(changedEntries));
+        }
+        if (removedEntries > 0)
+        {
+            text += wxString::Format("Removed entries: %lu\n", static_cast<unsigned long>(removedEntries));
+        }
+        if (headerChanged)
+        {
+            text += "Name, version or description changed (highlighted)\n";
+        }
+        return text;
     }
 
     void MainFrame::FillAttributes() 
@@ -2229,6 +2579,118 @@ namespace afd
         }
 
         return outputFile;
+    }
+
+    // -------------------------------------------------------------------------
+    // Tooling helpers (validation and code generation)
+    //
+    // The GUI uses the stand-alone executables built next to it
+    // (AutoAPIFunctionDesigner_ValidateAFS, AutoAPIFunctionDesigner_CodeGen_1), so no Python
+    // installation with extra packages is needed. If they are missing, it falls back to
+    // running the scripts from tools/ with the Python found at build time.
+    // -------------------------------------------------------------------------
+
+    namespace
+    {
+        // Maps a tools/ script to the stand-alone executable built from it.
+        // Returns the full path, or an empty string if the executable is not next to the application.
+        wxString ToolExecutableFor(const wxString& script)
+        {
+            const char* exeName = nullptr;
+            if (script == "validate_afs.py")         exeName = "AutoAPIFunctionDesigner_ValidateAFS";
+            else if (script == "generate_adapter.py") exeName = "AutoAPIFunctionDesigner_CodeGen_1";
+            if (exeName == nullptr)
+            {
+                return wxString();
+            }
+#ifdef _WIN32
+            const wxString suffix = ".exe";
+#else
+            const wxString suffix;
+#endif
+            const wxFileName self(wxStandardPaths::Get().GetExecutablePath());
+            const wxFileName tool(self.GetPath(), wxString::FromUTF8(exeName) + suffix);
+            return tool.FileExists() ? tool.GetFullPath() : wxString();
+        }
+
+        wxString ToolsDirectory()
+        {
+            const wxFileName self(wxStandardPaths::Get().GetExecutablePath());
+            return wxFileName(self.GetPath(), "tools").GetFullPath();
+        }
+    }
+
+    wxString MainFrame::GetPythonExecutable()
+    {
+        return wxString::FromUTF8(AFD_PYTHON_EXECUTABLE);
+    }
+
+    bool MainFrame::IsPythonToolingAvailable()
+    {
+        // Preferred: the stand-alone executables next to the application.
+        if (!ToolExecutableFor("validate_afs.py").IsEmpty() &&
+            !ToolExecutableFor("generate_adapter.py").IsEmpty())
+        {
+            return true;
+        }
+
+        // Fallback: Python plus the scripts copied to tools/.
+        const wxString python = GetPythonExecutable();
+        if (python.IsEmpty() || !wxFileName::FileExists(python))
+        {
+            return false;
+        }
+        // Check that the tools/ directory with the scripts was copied next to the executable
+        const wxString toolsDir = ToolsDirectory();
+        return wxFileName::DirExists(toolsDir) &&
+               wxFileName::FileExists(wxFileName(toolsDir, "validate_afs.py").GetFullPath());
+    }
+
+    wxString MainFrame::GetPythonUnavailableMessage()
+    {
+        const wxString intro =
+            "The validation/generation executables (AutoAPIFunctionDesigner_ValidateAFS and "
+            "AutoAPIFunctionDesigner_CodeGen_1) were not found next to this application.\n"
+            "Build the whole project to create them, or use Python as a fallback:\n\n";
+        const wxString python = GetPythonExecutable();
+        if (python.IsEmpty())
+        {
+            return intro +
+                   "Python was not found when this application was built.\n\n"
+                   "Activate your Python virtual environment (with pydantic, pyyaml and jinja2 installed) "
+                   "and re-run CMake.";
+        }
+        if (!wxFileName::FileExists(python))
+        {
+            return intro +
+                   "The Python executable configured at build time is no longer present:\n" +
+                   python + "\n\nRe-run CMake with the virtual environment activated.";
+        }
+        const wxString toolsDir = ToolsDirectory();
+        return intro + "The tools/ directory was not found next to the executable.\n\n"
+               "Expected: " + toolsDir + "\n\nRebuild the project to copy it.";
+    }
+
+    long MainFrame::RunPythonScript(const wxString& script,
+                                    const wxString& args,
+                                    wxArrayString&  output,
+                                    wxArrayString&  errors)
+    {
+        // Preferred: the stand-alone executable built from the script (no Python needed).
+        const wxString tool = ToolExecutableFor(script);
+        if (!tool.IsEmpty())
+        {
+            return wxExecute(wxString::Format("\"%s\" %s", tool, args), output, errors, wxEXEC_SYNC);
+        }
+
+        const wxString python    = GetPythonExecutable();
+        const wxString toolsDir  = ToolsDirectory();
+        const wxString scriptPath = wxFileName(toolsDir, script).GetFullPath();
+
+        const wxString cmd = wxString::Format(
+            "\"%s\" \"%s\" %s", python, scriptPath, args);
+
+        return wxExecute(cmd, output, errors, wxEXEC_SYNC);
     }
 
     std::string  MainFrame::GetVssToolsVersion()

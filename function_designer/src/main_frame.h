@@ -20,7 +20,9 @@
 
 #include <wx/wx.h>
 
+#include <map>
 #include <string>
+#include <vector>
 
 #include "function_specification.h"
 #include "meta_model.h"
@@ -32,7 +34,7 @@ class wxMenu;
 namespace afd 
 {
     static constexpr const char* kApplicationName = "AutoAPI Function Designer";
-    static constexpr const char* kApplicationVersion = "Version 0.3";
+    static constexpr const char* kApplicationVersion = "Version 1.0";
 
     /// Main window of the AutoAPI Function Designer application.
     class MainFrame : public wxFrame 
@@ -113,9 +115,22 @@ namespace afd
         void UpdateCollectionButtonStates();
         void UpdateTitleAndStatus();
 
+        /// Stores the state of the specification as saved on disk (after load and save).
+        void RememberSavedState();
+        /// Highlights the rows and fields that differ from the saved state.
+        void UpdateChangeHighlights();
+        /// Short summary of the unsaved changes, e.g. "2 changed or new entries, 1 removed entry".
+        wxString DescribeUnsavedChanges() const;
+
         FunctionSpecification m_specification;
         MetaModel   m_metaModel;
         bool m_contentChanged = false;
+
+        /// Saved state: per collection, one signature per entry (order independent).
+        std::map<std::string, std::vector<std::string>> m_savedEntries;
+        std::string m_savedName;
+        std::string m_savedVersion;
+        std::string m_savedDescription;
 
         wxNotebook* m_notebook = nullptr;
         wxListCtrl* m_attributeList = nullptr;
@@ -153,6 +168,23 @@ namespace afd
         wxString GetGitVersion(const wxString& repoDir);
         wxString GetGitTag(const wxString& repoDir);
         std::string GetGitTagAndVersion(const std::string& prefix, const wxString& repoDir);
+
+        /// Returns the Python executable path defined at build time (AFD_PYTHON_EXECUTABLE).
+        static wxString GetPythonExecutable();
+        /// Returns true if the Python executable and tools/ directory are available at runtime.
+        static bool IsPythonToolingAvailable();
+        /// Returns a human-readable message explaining why Python tooling is unavailable.
+        static wxString GetPythonUnavailableMessage();
+        /// Runs a Python script from the tools/ directory synchronously.
+        /// @param script   Script filename, e.g. "validate_afs.py"
+        /// @param args     Additional arguments appended after the script path.
+        /// @param output   Captured stdout lines.
+        /// @param errors   Captured stderr lines.
+        /// @return Process exit code (0 = success).
+        static long RunPythonScript(const wxString& script,
+                                    const wxString& args,
+                                    wxArrayString&  output,
+                                    wxArrayString&  errors);
 
         wxDECLARE_EVENT_TABLE();
     };

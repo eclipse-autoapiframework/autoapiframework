@@ -1,0 +1,83 @@
+// Generated from {{ source_file }} (metamodel {{ spec.metaModelRef.name }} {{ spec.metaModelRef.version }})
+// SPDX-License-Identifier: Apache-2.0
+//
+// Function Adapter skeleton (source), step 1 of the code creation. The real content is
+// added in step 2, by hand or with a middleware-specific Code Generator 2 if available.
+// Implements Init / Step / Terminate of the Function API; the middleware calls them.
+// The function code (for example the MATLAB functions) goes where the placeholders are.
+// The getters and setters are implemented in the Middleware Abstraction
+// skeleton ({{ base_name }}_mw.cpp).
+
+#include "{{ base_name }}_fad.h"
+
+namespace autoapiframework {
+namespace {{ base_name }}_fad {
+
+{% if inputs %}
+// Inputs
+{% for d in inputs %}
+{% if d is with_quality %}
+{{ d | signal_type(spec.name) }} g_{{ d.name | cpp_identifier }}{};
+{% else %}
+{{ d.dataType | cpp_type }} g_{{ d.name | cpp_identifier }} = {{ d | signal_default }};
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if outputs %}
+
+// Outputs
+{% for d in outputs %}
+{% if d is with_quality %}
+{{ d | signal_type(spec.name) }} g_{{ d.name | cpp_identifier }}{};
+{% else %}
+{{ d.dataType | cpp_type }} g_{{ d.name | cpp_identifier }} = {{ d | signal_default }};
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if errors %}
+
+// Error outputs
+{% for e in errors %}
+{{ e.dataType | cpp_type }} g_{{ e.name | cpp_identifier }} = {{ e.dataType | cpp_default_value }};
+{% endfor %}
+{% endif %}
+
+} // namespace {{ base_name }}_fad
+
+using namespace {{ base_name }}_fad;
+
+{% for s in spec.scheduling %}
+// {{ s.functionName }} (runType: {{ s.runType.value }}{% if s.runType.value == "cyclic" %}, cycle {{ s.cycleTimeMs | int }} ms{% endif %})
+FunctionResult {{ spec.name }}::{{ s.functionName | runnable_method }}()
+{
+{% if s.runType.value == "cyclic" %}
+{% if inputs %}
+    // Read the inputs
+{% for d in inputs %}
+    g_{{ d.name | cpp_identifier }} = Get_{{ d.name | cpp_identifier }}();
+{% endfor %}
+
+{% endif %}
+    // --- function code (e.g. MATLAB) --------------------------------------
+    // TODO: {{ s.functionName }}
+    // ----------------------------------------------------------------------
+{% if outputs or errors %}
+
+    // Write the outputs
+{% for d in outputs %}
+    Set_{{ d.name | cpp_identifier }}(g_{{ d.name | cpp_identifier }});
+{% endfor %}
+{% for e in errors %}
+    Set_{{ e.name | cpp_identifier }}(g_{{ e.name | cpp_identifier }});
+{% endfor %}
+{% endif %}
+{% else %}
+    // --- function code (e.g. MATLAB) --------------------------------------
+    // TODO: {{ s.functionName }}
+    // ----------------------------------------------------------------------
+{% endif %}
+    return FunctionResult::success;
+}
+
+{% endfor %}
+} // namespace autoapiframework

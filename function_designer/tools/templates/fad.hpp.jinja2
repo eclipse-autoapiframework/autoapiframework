@@ -1,0 +1,40 @@
+// Generated from {{ source_file }} (metamodel {{ spec.metaModelRef.name }} {{ spec.metaModelRef.version }})
+// SPDX-License-Identifier: Apache-2.0
+//
+// Function Adapter skeleton (header), step 1 of the code creation. The real content is
+// added in step 2, by hand or with a middleware-specific Code Generator 2 if available.
+// Global signal variables (g_<signal>) the function code works with (for example the
+// MATLAB functions). A signal with a quality code is a struct with .value and .quality. Step() in {{ base_name }}_fad.cpp copies the inputs into these
+// variables with the getters of the Function API and writes the outputs back with the
+// setters. The middleware calls Init / Step / Terminate.
+
+#pragma once
+
+#include "{{ api_include }}"
+
+namespace autoapiframework {
+namespace {{ base_name }}_fad {
+
+{% if inputs %}
+// Inputs
+{% for d in inputs %}
+extern {{ d | signal_type(spec.name) }} g_{{ d.name | cpp_identifier }};
+{% endfor %}
+{% endif %}
+{% if outputs %}
+
+// Outputs
+{% for d in outputs %}
+extern {{ d | signal_type(spec.name) }} g_{{ d.name | cpp_identifier }};
+{% endfor %}
+{% endif %}
+{% if errors %}
+
+// Error outputs
+{% for e in errors %}
+extern {{ e.dataType | cpp_type }} g_{{ e.name | cpp_identifier }};
+{% endfor %}
+{% endif %}
+
+} // namespace {{ base_name }}_fad
+} // namespace autoapiframework

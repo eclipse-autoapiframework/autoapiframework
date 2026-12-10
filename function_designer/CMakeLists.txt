@@ -71,6 +71,19 @@ endif()
 if(AFD_BUILD_APP)
     option(ACD_FETCH_WXWIDGETS "Download and build wxWidgets when no installation is found" ON)
 
+    set(AFD_TOOL_PYTHON "" CACHE FILEPATH "Python interpreter used by the Function Designer tools")
+    if(AFD_TOOL_PYTHON)
+        set(AFD_PYTHON_EXECUTABLE "${AFD_TOOL_PYTHON}")
+    else()
+        find_package(Python3 QUIET COMPONENTS Interpreter)
+        if(Python3_Interpreter_FOUND)
+            set(AFD_PYTHON_EXECUTABLE "${Python3_EXECUTABLE}")
+        else()
+            set(AFD_PYTHON_EXECUTABLE "")
+            message(WARNING "Python not found - Python validation and code generation will be unavailable at runtime.")
+        endif()
+    endif()
+
     # vcpkg and recent wxWidgets installations provide a package config file,
     # system installations are found through CMake's FindwxWidgets module.
     find_package(wxWidgets CONFIG QUIET COMPONENTS core base adv)
@@ -135,7 +148,8 @@ if(AFD_BUILD_APP)
     target_include_directories(AutoAPIFunctionDesigner PRIVATE src)
     target_link_libraries(AutoAPIFunctionDesigner PRIVATE ${ACD_WX_LIBRARIES})
     target_compile_definitions(AutoAPIFunctionDesigner PRIVATE
-        AFD_VSPEC_EXECUTABLE="${VSPEC_EXECUTABLE}")
+        AFD_VSPEC_EXECUTABLE="${VSPEC_EXECUTABLE}"
+        AFD_PYTHON_EXECUTABLE="${AFD_PYTHON_EXECUTABLE}")
 
     if(MSVC)
         # /external:W0 silences warnings from wx headers (SYSTEM include dirs) while /WX stays active for our code.
@@ -188,10 +202,14 @@ if(AFD_BUILD_APP)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
                 "${CMAKE_CURRENT_SOURCE_DIR}/autoapiframework_logo_large.png"
                 "$<TARGET_FILE_DIR:AutoAPIFunctionDesigner>/autoapiframework_logo_large.png"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools"
+                "$<TARGET_FILE_DIR:AutoAPIFunctionDesigner>/tools"
         ${ACD_LINUX_ICON_COMMAND}
         VERBATIM)
 
     install(TARGETS AutoAPIFunctionDesigner RUNTIME DESTINATION bin)
+    install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tools/" DESTINATION bin/tools)
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/examples/autoapiframework_meta_model.yaml" DESTINATION bin)
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/autoapiframework_logo.png" DESTINATION bin)
     if(UNIX AND NOT APPLE)
