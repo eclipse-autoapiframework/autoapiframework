@@ -13,3 +13,6 @@ _build/
 # Visual Studio Code 
 .vs/
 .vscode/
+
+# Function Designer code generation 
+function_designer/generated/

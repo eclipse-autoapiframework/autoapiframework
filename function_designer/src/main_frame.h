@@ -95,6 +95,7 @@ namespace afd
         void OnExit(wxCommandEvent& event);
         void OnClose(wxCloseEvent& event);
 
+        bool SelectCreateApiLanguage(wxString& selectedLanguage, wxString& languageArg);
         void LoadSpecification(const wxString& path);
         void AddRecentFile(const wxString& path);
         void RefreshRecentFiles();

@@ -36,6 +36,7 @@
 #include <wx/textdlg.h>
 
 #include <algorithm>
+#include <array>
 #include <functional>
 #include <vector>
 #include <regex>
@@ -50,6 +51,8 @@ namespace afd
         constexpr const char* kVspecDirectoryConfigKey = "/Paths/VSpecDirectory";
         constexpr const char* kRecentFilesConfigKey = "/Paths/RecentFiles";
         constexpr const char* kCreateApiLanguageConfigKey = "/CreateAPI/Language";
+        constexpr const char* kCreateApiDefaultLanguageConfigKey = "/CreateAPI/DefaultLanguage";
+        constexpr std::array<const char*, 3> kCreateApiLanguages = {"C++", "C", "Rust"};
         constexpr const char* kCreateApiOutputDirConfigKey = "/CreateAPI/OutputDirectory";
         constexpr const char* kCreateApiEnumsDirConfigKey = "/CreateAPI/EnumsDirectory";
         constexpr const char* kDisableSyntaxCheckBeforeSavingConfigKey = "/Settings/DisableSyntaxCheckBeforeSaving";
@@ -767,10 +770,12 @@ namespace afd
         wxString metaModelFile = kMetaModelFileName;
         wxString vspecDirectory;
         wxString apiOutputDirectory;
+        wxString defaultLanguage;
         bool disableSyntaxCheckBeforeSaving = false;
         config->Read(kMetaModelFileConfigKey, &metaModelFile);
         config->Read(kVspecDirectoryConfigKey, &vspecDirectory);
         config->Read(kCreateApiOutputDirConfigKey, &apiOutputDirectory);
+        config->Read(kCreateApiDefaultLanguageConfigKey, &defaultLanguage);
         config->Read(kDisableSyntaxCheckBeforeSavingConfigKey, &disableSyntaxCheckBeforeSaving, false);
 
         MetaModel metaModel;
@@ -793,6 +798,41 @@ namespace afd
         wxCheckBox* disableSyntaxCheckControl = new wxCheckBox(
             &dialog, wxID_ANY, "Syntax check disabled before saving the file.");
         disableSyntaxCheckControl->SetValue(disableSyntaxCheckBeforeSaving);
+        wxBoxSizer* languageSizer = new wxBoxSizer(wxHORIZONTAL);
+        languageSizer->Add(new wxStaticText(&dialog, wxID_ANY, "Default API language:"),
+                           0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 12);
+        std::array<wxCheckBox*, kCreateApiLanguages.size()> languageControls;
+        bool validDefaultLanguage = defaultLanguage.IsEmpty();
+        for (size_t i = 0; i < kCreateApiLanguages.size(); ++i)
+        {
+            languageControls[i] = new wxCheckBox(&dialog, wxID_ANY, kCreateApiLanguages[i]);
+            const bool selected = defaultLanguage == kCreateApiLanguages[i];
+            languageControls[i]->SetValue(selected);
+            validDefaultLanguage = validDefaultLanguage || selected;
+            languageSizer->Add(languageControls[i], 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 12);
+        }
+        for (wxCheckBox* control : languageControls)
+        {
+            control->Bind(wxEVT_CHECKBOX, [languageControls, control](wxCommandEvent&)
+            {
+                if (control->GetValue())
+                {
+                    for (wxCheckBox* other : languageControls)
+                    {
+                        if (other != control)
+                        {
+                            other->SetValue(false);
+                        }
+                    }
+                }
+            });
+        }
+        if (!validDefaultLanguage)
+        {
+            wxMessageBox("The configured default API language is invalid. Select a language "
+                         "or leave all options unchecked to choose each time.",
+                         kApplicationName, wxOK | wxICON_WARNING, this);
+        }
         wxStaticText* metaModelVersionLabel = new wxStaticText(&dialog, wxID_ANY, metaModelVersion);    
         
         wxString vspecVersion = ToWx(GetGitTagAndVersion("VSS version: ", vspecDirectory));
@@ -871,6 +911,7 @@ namespace afd
                  [](const wxString&) { return wxString(); });
 
         dialogSizer->Add(fields, 1, wxEXPAND | wxALL, 12);
+        dialogSizer->Add(languageSizer, 0, wxLEFT | wxRIGHT | wxBOTTOM, 12);
         dialogSizer->Add(disableSyntaxCheckControl, 0, wxLEFT | wxRIGHT | wxBOTTOM, 12);
         dialogSizer->Add(dialog.CreateSeparatedButtonSizer(wxOK | wxCANCEL), 0, wxEXPAND | wxALL, 8);
         dialog.SetSizerAndFit(dialogSizer);
@@ -884,6 +925,16 @@ namespace afd
         config->Write(kMetaModelFileConfigKey, metaModelControl->GetValue());
         config->Write(kVspecDirectoryConfigKey, vspecControl->GetValue());
         config->Write(kCreateApiOutputDirConfigKey, apiOutputControl->GetValue());
+        wxString selectedDefaultLanguage;
+        for (size_t i = 0; i < languageControls.size(); ++i)
+        {
+            if (languageControls[i]->GetValue())
+            {
+                selectedDefaultLanguage = kCreateApiLanguages[i];
+                break;
+            }
+        }
+        config->Write(kCreateApiDefaultLanguageConfigKey, selectedDefaultLanguage);
         if (config->HasEntry(kCreateApiEnumsDirConfigKey))
         {
             config->DeleteEntry(kCreateApiEnumsDirConfigKey);  // old "Shared enums folder" setting
@@ -1826,6 +1877,54 @@ namespace afd
         dialog.ShowModal();
     }
 
+    bool MainFrame::SelectCreateApiLanguage(wxString& selectedLanguage, wxString& languageArg)
+    {
+        wxArrayString languages;
+        for (const char* language : kCreateApiLanguages)
+        {
+            languages.Add(language);
+        }
+
+        wxConfigBase* config = wxConfigBase::Get();
+        selectedLanguage.clear();
+        config->Read(kCreateApiDefaultLanguageConfigKey, &selectedLanguage);
+        if (!selectedLanguage.IsEmpty() && languages.Index(selectedLanguage) == wxNOT_FOUND)
+        {
+            wxMessageBox("The configured default API language is invalid. "
+                         "Please update it in Settings.",
+                         kApplicationName, wxOK | wxICON_ERROR, this);
+            return false;
+        }
+
+        if (selectedLanguage.IsEmpty())
+        {
+            wxSingleChoiceDialog langDialog(this, "Select target language for adapter generation:",
+                                            "Create API", languages);
+
+            wxString lastLanguage;
+            config->Read(kCreateApiLanguageConfigKey, &lastLanguage);
+            const int lastIndex = languages.Index(lastLanguage);
+            if (lastIndex != wxNOT_FOUND)
+            {
+                langDialog.SetSelection(lastIndex);
+            }
+
+            if (langDialog.ShowModal() != wxID_OK)
+            {
+                return false;
+            }
+
+            selectedLanguage = langDialog.GetStringSelection();
+            config->Write(kCreateApiLanguageConfigKey, selectedLanguage);
+            config->Flush();
+        }
+
+        if (selectedLanguage == "C")         languageArg = "c";
+        else if (selectedLanguage == "Rust") languageArg = "rust";
+        else                                 languageArg = "cpp";
+        return true;
+    }
+
     void MainFrame::OnCreateAPI(wxCommandEvent& event)
     {
         if (!m_specification.IsLoaded())
@@ -1872,33 +1971,12 @@ namespace afd
             }
         }
 
-        // --- Language selection (pre-selects the language used last time) ---
-        const wxArrayString languages = {"C++", "C", "Rust"};
-        wxSingleChoiceDialog langDialog(this, "Select target language for adapter generation:",
-                                        "Create API", languages);
-
-        wxString lastLanguage;
-        wxConfigBase::Get()->Read(kCreateApiLanguageConfigKey, &lastLanguage);
-        const int lastIndex = languages.Index(lastLanguage);
-        if (lastIndex != wxNOT_FOUND)
-        {
-            langDialog.SetSelection(lastIndex);
-        }
-
-        if (langDialog.ShowModal() != wxID_OK)
+        wxString selectedLanguage;
+        wxString languageArg;
+        if (!SelectCreateApiLanguage(selectedLanguage, languageArg))
         {
             return;
         }
-
-        const wxString selectedLanguage = langDialog.GetStringSelection();
-        wxConfigBase::Get()->Write(kCreateApiLanguageConfigKey, selectedLanguage);
-        wxConfigBase::Get()->Flush();
-
-        // Map display name to --language argument value
-        wxString languageArg;
-        if (selectedLanguage == "C")         languageArg = "c";
-        else if (selectedLanguage == "Rust") languageArg = "rust";
-        else                                 languageArg = "cpp";
 
         // --- Output directory (configured in Settings) ---
         // Not configured: the generator decides, its default is the "generated" folder of the
@@ -1907,9 +1985,17 @@ namespace afd
         wxString outputDir;
         wxConfigBase::Get()->Read(kCreateApiOutputDirConfigKey, &outputDir);
         wxString outputArg;
-        if (!outputDir.IsEmpty() && wxFileName::DirExists(outputDir))
+        if (!outputDir.IsEmpty())
         {
-            outputArg = wxString::Format(" --output-dir \"%s\"", outputDir);
+            if (!wxFileName::DirExists(outputDir))
+            {
+                wxMessageBox("Configured output directory does not exists.\n\n" +  outputDir + "\n\nUse default output directory instead.",
+                         kApplicationName, wxOK | wxICON_INFORMATION, this);
+            }  
+            else          
+            {
+                outputArg = wxString::Format(" --output-dir \"%s\"", outputDir);
+            }   
         }
 
         // --- Shared enums ---
