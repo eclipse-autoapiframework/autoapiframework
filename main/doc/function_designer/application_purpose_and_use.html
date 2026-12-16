@@ -841,16 +841,18 @@ execution supervision, and function-specific error interfaces.</p>
 <figure class="align-default">
 <img alt="settings window" src="../../_images/settings.png" />
 </figure>
-<p>The Function Designer provides an interface for creating and managing function
+<p><strong>Meta model file:</strong> The Function Designer provides an interface for creating and managing function
 specifications. It requires a meta model file in the same directory as the
 executable to operate correctly. If you change this setting, restart the
 application for the change to take effect.</p>
-<p>If you select the root directory of a cloned VSS/VSpec repository, the Function
+<p><strong>COVESA VSS folder:</strong> If you select the root directory of a cloned VSS/VSpec repository, the Function
 Designer can automatically retrieve version information from it.</p>
 <p>The <strong>Generated code folder</strong> is where ‘Create API’ writes the generated code:
 <code class="docutils literal notranslate"><span class="pre">&lt;folder&gt;/&lt;language&gt;/&lt;function&gt;/api</span></code>, <code class="docutils literal notranslate"><span class="pre">adapter</span></code> and <code class="docutils literal notranslate"><span class="pre">middleware</span></code>, and the shared
 enums in <code class="docutils literal notranslate"><span class="pre">&lt;folder&gt;/&lt;language&gt;/common</span></code>. If it is empty, the <code class="docutils literal notranslate"><span class="pre">generated</span></code> folder of the
 <code class="docutils literal notranslate"><span class="pre">function_designer</span></code> project is used.</p>
+<p><strong>Default API language:</strong> Specifies the default programming language for the generated API code.
+If none is selected, a dialog will prompt you to choose one when generating the API.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>The application checks the syntax before saving the specification. To skip

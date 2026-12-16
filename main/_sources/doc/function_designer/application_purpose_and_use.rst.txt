@@ -209,18 +209,21 @@ Application Menu Overview
 .. figure:: figures/settings.png
    :alt: settings window   
 
-The Function Designer provides an interface for creating and managing function
+**Meta model file:** The Function Designer provides an interface for creating and managing function
 specifications. It requires a meta model file in the same directory as the
 executable to operate correctly. If you change this setting, restart the
 application for the change to take effect.
 
-If you select the root directory of a cloned VSS/VSpec repository, the Function
+**COVESA VSS folder:** If you select the root directory of a cloned VSS/VSpec repository, the Function
 Designer can automatically retrieve version information from it.
 
 The **Generated code folder** is where 'Create API' writes the generated code:
 ``<folder>/<language>/<function>/api``, ``adapter`` and ``middleware``, and the shared
 enums in ``<folder>/<language>/common``. If it is empty, the ``generated`` folder of the
 ``function_designer`` project is used.
+
+**Default API language:** Specifies the default programming language for the generated API code. 
+If none is selected, a dialog will prompt you to choose one when generating the API.
 
 .. tip::
 
